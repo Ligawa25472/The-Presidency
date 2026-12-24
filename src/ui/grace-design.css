@@ -1,0 +1,1482 @@
+/* ==========================================================================
+   THE PRESIDENCY — Design System
+   Grace Wanjiru, UI/UX Designer · for Felix Mboya (implementation)
+   --------------------------------------------------------------------------
+   Map-first HUD over the 3D Kenya. Premium editorial, broadcast restraint.
+   No glassmorphism, no purple gradients, no emoji icons, no boxed clutter.
+   Gold means "this matters". Green/red mean support movement, nothing else.
+
+   HOW FELIX USES THIS FILE
+   Import once, after any reset, before page-specific CSS:
+     import "./ui/grace-design.css";
+   Do not override tokens locally — if a value needs to change, change the
+   token here so every screen moves together.
+
+   CLASS MAP (HTML structure is specified in DESIGN-NOTES.md)
+     Layout ....... .game-shell  .scene-canvas  .hud-layer  .scrim
+     Top HUD ...... .hud-top  .hud-brand  .hud-stats  .hud-stat  .hud-turn
+     Action dock .. .dock  .dock-btn  .dock-btn--primary  .dock-label
+                    .dock-cost  .dock-icon
+     County panel . .county-panel (.is-open)  .panel-head  .panel-close
+                    .panel-body  .panel-foot  .panel-grabber
+                    .leader-list  .leader-row  .leader-role  .leader-name
+     Title screen . .title-screen (.is-hidden)  .title-kicker  .title-name
+                    .title-sub  .title-actions  .title-meta
+     Election ..... .ticker  .ticker-track  .ticker-item  .ticker-label
+                    .results-bar  .threshold-track  .threshold-fill
+     Buttons ...... .btn  .btn-gold  .btn-ghost  .btn-quiet  .btn-block
+     Data ......... .kicker  .stat  .stat-value  .stat-label  .stat-delta
+                    .support-bar  .support-fill  .support-marker
+                    .support-legend  .chip  .chip--issue  .divider
+                    .delta-up  .delta-down  .num
+     Cards ........ .card  .card-head  .card-body  .card-actions
+     States ....... .is-open  .is-hidden  .is-active  .is-selected
+                    [disabled] / .is-disabled  .is-loading
+
+   Fonts: stacks are system-safe. If Felix loads Archivo + Inter from Google
+   Fonts they slot in automatically; nothing breaks if they never load.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. TOKENS
+   -------------------------------------------------------------------------- */
+:root {
+  /* Ink & paper */
+  --ink-950: #070d18;              /* page behind the scene */
+  --ink-900: #0b1220;              /* primary panel base */
+  --ink-800: #101b30;              /* raised panel / dock */
+  --ink-700: #18263f;              /* hover surface */
+  --ink-600: #22334f;              /* pressed / selected surface */
+  --paper: #f5f1e8;                /* warm off-white, primary text */
+  --paper-dim: #c3cad4;            /* secondary text (AA on ink-900) */
+  --paper-faint: #93a0b1;          /* tertiary / captions (large or bold only) */
+  --white: #ffffff;                /* key numbers only */
+
+  /* Meaning colours — sparing, never decorative */
+  --gold: #c9a227;                 /* primary action, selection, election night */
+  --gold-bright: #e3bc3a;          /* gold hover */
+  --gold-ink: #0b1220;             /* text on gold */
+  --green: #1f7a4d;                /* support rising / win */
+  --green-bright: #35a86b;         /* green text/icon on ink (AA) */
+  --red: #b3352b;                  /* support falling / rival / alert */
+  --red-bright: #e0685c;           /* red text/icon on ink (AA) */
+  --stone: #8a8578;                /* neutral midpoint of support ramp */
+
+  /* Panels over the 3D scene: solid-feeling, not glass.
+     Opacity is baked in so text contrast holds over any county colour. */
+  --panel-bg: rgb(11 18 32 / 0.94);
+  --panel-bg-raised: rgb(16 27 48 / 0.96);
+  --bar-bg: rgb(11 18 32 / 0.88);
+  --scrim: rgb(7 13 24 / 0.55);
+
+  /* Hairlines — the only "borders" in the system */
+  --hairline: rgb(245 241 232 / 0.14);
+  --hairline-strong: rgb(245 241 232 / 0.28);
+  --hairline-gold: rgb(201 162 39 / 0.55);
+
+  /* Type */
+  --font-display: "Archivo", "Sora", "Helvetica Neue", system-ui, -apple-system,
+    "Segoe UI", Roboto, Arial, sans-serif;
+  --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --text-kicker: 0.6875rem;        /* 11px, uppercase, tracked — labels only */
+  --text-caption: 0.75rem;         /* 12px floor for readable text */
+  --text-sm: 0.875rem;             /* 14px */
+  --text-base: 1rem;               /* 16px */
+  --text-lg: 1.125rem;             /* 18px */
+  --text-xl: 1.375rem;             /* 22px */
+  --text-2xl: 1.75rem;             /* 28px */
+  --text-title: clamp(2.75rem, 9vw, 6rem);
+  --leading-tight: 1.12;
+  --leading-body: 1.5;
+
+  /* Space — 4px grid */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  /* Shape — restrained radii; editorial, not bubbly */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  /* Elevation — one soft shadow, used only where a surface truly floats */
+  --shadow-panel: 0 18px 48px rgb(0 0 0 / 0.45);
+  --shadow-bar: 0 8px 28px rgb(0 0 0 / 0.38);
+
+  /* Motion — explains state, never decorates */
+  --ease-out: cubic-bezier(0.22, 0.61, 0.21, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 140ms;               /* press / hover feedback */
+  --dur-panel: 240ms;              /* panel & sheet slide */
+  --dur-fade: 320ms;               /* overlays */
+  --dur-support: 500ms;            /* support colour/width cross-fade */
+
+  /* Layout */
+  --hud-height: 56px;
+  --dock-height: 76px;
+  --panel-width: 380px;
+  --tap: 44px;                     /* minimum touch target, everywhere */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+
+  /* Stacking — scene < HUD frame < panel < title < ticker < modal */
+  --z-scene: 0;
+  --z-hud: 20;
+  --z-panel: 30;
+  --z-title: 40;
+  --z-ticker: 50;
+  --z-modal: 60;
+}
+
+/* --------------------------------------------------------------------------
+   2. BASE
+   -------------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--ink-950);
+  color: var(--paper);
+  font-family: var(--font-ui);
+  font-size: var(--text-base);
+  line-height: var(--leading-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow: hidden;                /* the game is one viewport; panels scroll */
+  overscroll-behavior: none;
+}
+
+h1, h2, h3, h4, p, figure {
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:disabled,
+.is-disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+/* Visible focus on every interactive element — gold ring, offset so it
+   reads over both ink panels and the bright 3D scene. */
+:focus-visible {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+::selection {
+  background: var(--gold);
+  color: var(--gold-ink);
+}
+
+/* Numbers never jitter while counting. Apply .num, or rely on the
+   components below which already set tabular figures. */
+.num,
+.stat-value,
+.hud-stat-value,
+.support-legend,
+.ticker-item,
+.dock-cost {
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+}
+
+/* --------------------------------------------------------------------------
+   3. SHELL — scene fills the viewport, HUD floats as a thin frame
+   -------------------------------------------------------------------------- */
+.game-shell {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--ink-950);
+}
+
+.scene-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-scene);
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;              /* Felix owns orbit/pinch gestures */
+}
+
+/* HUD layer passes touches through to the map except on real controls. */
+.hud-layer {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-hud);
+  pointer-events: none;
+}
+
+.hud-layer :is(button, a, input, select, textarea, [tabindex]) {
+  pointer-events: auto;
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-panel);
+  background: var(--scrim);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-fade) var(--ease-out);
+}
+
+.scrim.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* --------------------------------------------------------------------------
+   4. TYPOGRAPHY PRIMITIVES
+   -------------------------------------------------------------------------- */
+.kicker {
+  font-family: var(--font-display);
+  font-size: var(--text-kicker);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.kicker--muted {
+  color: var(--paper-faint);
+}
+
+.heading {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: var(--leading-tight);
+  color: var(--paper);
+}
+
+.caption {
+  font-size: var(--text-caption);
+  color: var(--paper-dim);
+}
+
+.divider {
+  border: 0;
+  border-top: 1px solid var(--hairline);
+  margin: var(--space-4) 0;
+}
+
+/* Stat block: label above, tabular value below. Used in HUD, panel, results. */
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.stat-label {
+  font-size: var(--text-kicker);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--paper-faint);
+  white-space: nowrap;
+}
+
+.stat-value {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--white);
+  white-space: nowrap;
+}
+
+.stat-value--gold { color: var(--gold-bright); }
+
+.stat-delta {
+  font-size: var(--text-caption);
+  font-weight: 600;
+}
+
+.delta-up   { color: var(--green-bright); }
+.delta-down { color: var(--red-bright); }
+
+/* --------------------------------------------------------------------------
+   5. BUTTONS — one gold primary per screen; everything else quiet
+   -------------------------------------------------------------------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--tap);
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn-gold {
+  background: var(--gold);
+  color: var(--gold-ink);
+}
+
+.btn-gold:hover {
+  background: var(--gold-bright);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--paper);
+  border-color: var(--hairline-strong);
+}
+
+.btn-ghost:hover {
+  background: var(--ink-700);
+  border-color: var(--paper-faint);
+}
+
+.btn-quiet {
+  background: transparent;
+  color: var(--paper-dim);
+  text-transform: none;
+  letter-spacing: 0;
+  font-family: var(--font-ui);
+  font-weight: 600;
+}
+
+.btn-quiet:hover {
+  color: var(--paper);
+  background: var(--ink-700);
+}
+
+.btn-block {
+  width: 100%;
+}
+
+/* Cost / effect shown inside the button before the player commits,
+   e.g. "Hold rally here · KSh 4.2M". */
+.btn-cost {
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  opacity: 0.75;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------------------
+   6. CHIPS — local issues, tags. Labelled, never colour-only.
+   -------------------------------------------------------------------------- */
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 32px;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--paper);
+  background: var(--ink-800);
+}
+
+.chip svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--gold);
+}
+
+.chip--issue {
+  border-color: var(--hairline);
+  color: var(--paper-dim);
+}
+
+.chip--selected,
+.chip.is-selected {
+  border-color: var(--hairline-gold);
+  color: var(--gold-bright);
+}
+
+/* Interactive chips (filters, party-colour pick) get full tap targets. */
+button.chip {
+  min-height: var(--tap);
+  padding-inline: var(--space-4);
+  transition: border-color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
+}
+
+button.chip:hover {
+  background: var(--ink-700);
+}
+
+/* --------------------------------------------------------------------------
+   7. SUPPORT BAR — you vs rival. Width + % label + colour, never colour alone.
+   Markup: .support-bar > .support-fill (set width inline, e.g. 54%)
+           optional .support-marker at the 50% line.
+   -------------------------------------------------------------------------- */
+.support-bar {
+  position: relative;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--red);          /* rival share shows through */
+  overflow: hidden;
+}
+
+.support-fill {
+  height: 100%;
+  width: 50%;
+  border-radius: var(--radius-pill) 0 0 var(--radius-pill);
+  background: var(--green);
+  transition: width var(--dur-support) var(--ease-in-out);
+}
+
+.support-marker {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  left: 50%;
+  width: 2px;
+  background: var(--paper);
+  opacity: 0.85;
+}
+
+.support-legend {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--paper-dim);
+}
+
+.support-legend strong {
+  color: var(--white);
+  font-weight: 700;
+}
+
+.support-legend .is-you strong   { color: var(--green-bright); }
+.support-legend .is-rival strong { color: var(--red-bright); }
+
+/* --------------------------------------------------------------------------
+   8. TOP HUD BAR — turn/date · funds · national support. Thin frame, not a
+   dashboard. Sits over the scene with a hairline, not a floating card.
+   -------------------------------------------------------------------------- */
+.hud-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: var(--z-hud);
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  min-height: calc(var(--hud-height) + var(--safe-top));
+  padding:
+    calc(var(--space-2) + var(--safe-top))
+    calc(var(--space-5) + var(--safe-right))
+    var(--space-2)
+    calc(var(--space-5) + var(--safe-left));
+  background: var(--bar-bg);
+  border-bottom: 1px solid var(--hairline);
+  pointer-events: auto;
+}
+
+.hud-brand {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+  flex: none;
+}
+
+.hud-brand-name {
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--paper);
+}
+
+.hud-brand-name em {
+  font-style: normal;
+  color: var(--gold);
+}
+
+.hud-turn {
+  font-size: var(--text-caption);
+  color: var(--paper-dim);
+  white-space: nowrap;
+}
+
+.hud-stats {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  margin-left: auto;
+}
+
+.hud-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  text-align: right;
+}
+
+.hud-stat-label {
+  font-size: var(--text-kicker);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--paper-faint);
+}
+
+.hud-stat-value {
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--white);
+}
+
+.hud-stat-value--gold { color: var(--gold-bright); }
+
+/* Election-night: HUD strips back and darkens (add .is-broadcast to shell). */
+.is-broadcast .hud-top {
+  background: rgb(7 13 24 / 0.94);
+}
+
+/* --------------------------------------------------------------------------
+   9. BOTTOM ACTION DOCK — Rally · Coalition · Media · End Turn.
+   Thumb-reachable, one gold primary (End Turn). Icons are drawn SVG,
+   22px, stroke currentColor — never emoji.
+   -------------------------------------------------------------------------- */
+.dock {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--space-4) + var(--safe-bottom));
+  transform: translateX(-50%);
+  z-index: var(--z-hud);
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  background: var(--panel-bg-raised);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-bar);
+  pointer-events: auto;
+  max-width: calc(100vw - var(--space-8));
+}
+
+.dock-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 84px;
+  min-height: calc(var(--dock-height) - var(--space-4));
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--paper-dim);
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.dock-btn:hover {
+  background: var(--ink-700);
+  color: var(--paper);
+}
+
+.dock-btn:active {
+  transform: scale(0.97);
+}
+
+.dock-btn.is-active {
+  background: var(--ink-600);
+  color: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--hairline-strong);
+}
+
+.dock-icon {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+
+.dock-label {
+  font-family: var(--font-display);
+  font-size: var(--text-caption);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.dock-cost {
+  font-size: var(--text-kicker);
+  color: var(--paper-faint);
+  line-height: 1;
+}
+
+.dock-btn--primary {
+  background: var(--gold);
+  color: var(--gold-ink);
+}
+
+.dock-btn--primary:hover {
+  background: var(--gold-bright);
+  color: var(--gold-ink);
+}
+
+.dock-btn--primary .dock-cost {
+  color: rgb(11 18 32 / 0.7);
+}
+
+/* Hairline between action group and End Turn. */
+.dock-sep {
+  width: 1px;
+  margin: var(--space-2) var(--space-1);
+  background: var(--hairline);
+  flex: none;
+}
+
+/* --------------------------------------------------------------------------
+   10. COUNTY PANEL — right slide-in on desktop, bottom sheet on mobile.
+   Hidden state is transform-only so Felix can animate .is-open and keep
+   the panel in the DOM for focus management. aria-hidden handled in JS.
+   -------------------------------------------------------------------------- */
+.county-panel {
+  position: absolute;
+  top: calc(var(--hud-height) + var(--safe-top) + var(--space-4));
+  right: calc(var(--space-4) + var(--safe-right));
+  bottom: calc(var(--dock-height) + var(--space-8) + var(--safe-bottom));
+  z-index: var(--z-panel);
+  display: flex;
+  flex-direction: column;
+  width: var(--panel-width);
+  max-width: calc(100vw - var(--space-8));
+  background: var(--panel-bg);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-panel);
+  pointer-events: auto;
+  transform: translateX(calc(100% + var(--space-6)));
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    transform var(--dur-panel) var(--ease-out),
+    opacity var(--dur-panel) var(--ease-out),
+    visibility 0s linear var(--dur-panel);
+}
+
+.county-panel.is-open {
+  transform: translateX(0);
+  opacity: 1;
+  visibility: visible;
+  transition:
+    transform var(--dur-panel) var(--ease-out),
+    opacity var(--dur-panel) var(--ease-out);
+}
+
+.panel-grabber {
+  display: none;                   /* mobile sheet only */
+}
+
+.panel-head {
+  padding: var(--space-5) var(--space-5) var(--space-4);
+  border-bottom: 1px solid var(--hairline);
+  flex: none;
+}
+
+.panel-head-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.panel-title {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: var(--leading-tight);
+  color: var(--paper);
+}
+
+.panel-subtitle {
+  margin-top: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--paper-dim);
+}
+
+.panel-close {
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-2)) 0 auto;
+  border-radius: var(--radius-md);
+  color: var(--paper-dim);
+  flex: none;
+  transition: background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+
+.panel-close:hover {
+  background: var(--ink-700);
+  color: var(--paper);
+}
+
+.panel-close svg {
+  width: 20px;
+  height: 20px;
+}
+
+.panel-body {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-5);
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink-600) transparent;
+}
+
+.panel-section + .panel-section {
+  margin-top: var(--space-6);
+}
+
+.panel-section-title {
+  margin-bottom: var(--space-3);
+}
+
+/* Voters / MPs / MCAs strip — hairline-divided, no boxes. */
+.panel-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-4);
+}
+
+.panel-stats .stat + .stat {
+  border-left: 1px solid var(--hairline);
+  padding-left: var(--space-4);
+}
+
+/* Real leaders from the roster: clean list, hairlines, no fake avatars. */
+.leader-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.leader-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.leader-row:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.leader-role {
+  font-size: var(--text-kicker);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--paper-faint);
+  flex: none;
+}
+
+.leader-name {
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--paper);
+  text-align: right;
+}
+
+.panel-foot {
+  flex: none;
+  padding: var(--space-4) var(--space-5)
+    calc(var(--space-4) + var(--safe-bottom));
+  border-top: 1px solid var(--hairline);
+  background: var(--panel-bg-raised);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+}
+
+.panel-foot-note {
+  margin-top: var(--space-2);
+  text-align: center;
+  font-size: var(--text-caption);
+  color: var(--paper-dim);
+}
+
+/* --------------------------------------------------------------------------
+   11. TITLE SCREEN — over the live 3D Kenya, bottom-left editorial block.
+   A bottom scrim (not a card) keeps type legible over golden-hour light.
+   -------------------------------------------------------------------------- */
+.title-screen {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-title);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding:
+    calc(var(--space-8) + var(--safe-top))
+    calc(var(--space-10) + var(--safe-right))
+    calc(var(--space-12) + var(--safe-bottom))
+    calc(var(--space-10) + var(--safe-left));
+  background: linear-gradient(
+    to top,
+    rgb(7 13 24 / 0.88) 0%,
+    rgb(7 13 24 / 0.45) 42%,
+    rgb(7 13 24 / 0) 68%
+  );
+  pointer-events: auto;
+  transition: opacity var(--dur-fade) var(--ease-out),
+    visibility 0s linear var(--dur-fade);
+}
+
+.title-screen.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.title-kicker {
+  margin-bottom: var(--space-3);
+}
+
+.title-name {
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 0.98;
+  text-transform: uppercase;
+  color: var(--paper);
+  max-width: 12ch;
+}
+
+.title-name em {
+  font-style: normal;
+  color: var(--gold-bright);
+}
+
+.title-rule {
+  width: 72px;
+  height: 3px;
+  margin: var(--space-5) 0;
+  background: var(--gold);
+  border: 0;
+}
+
+.title-sub {
+  max-width: 46ch;
+  font-size: var(--text-lg);
+  color: var(--paper-dim);
+}
+
+.title-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-8);
+}
+
+.title-actions .btn {
+  min-height: 52px;
+  padding-inline: var(--space-8);
+  font-size: var(--text-base);
+}
+
+.title-meta {
+  margin-top: var(--space-6);
+  font-size: var(--text-caption);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--paper-faint);
+}
+
+/* Candidate setup fields on the title flow (name, party colour). */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.field-label {
+  font-size: var(--text-kicker);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--paper-dim);
+}
+
+.field-input {
+  min-height: var(--tap);
+  padding: var(--space-3) var(--space-4);
+  background: var(--ink-800);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-md);
+  color: var(--paper);
+  font: inherit;
+  font-size: var(--text-base);     /* 16px stops iOS focus zoom */
+}
+
+.field-input::placeholder {
+  color: var(--paper-faint);
+}
+
+.field-input:focus {
+  border-color: var(--hairline-gold);
+  outline: none;
+  box-shadow: 0 0 0 2px var(--gold);
+}
+
+/* --------------------------------------------------------------------------
+   12. CAMPAIGN CARD — coalition / endorsement / media events.
+   One card, centred over a scrim; choices are full-width rows.
+   -------------------------------------------------------------------------- */
+.card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: var(--z-modal);
+  transform: translate(-50%, -50%);
+  width: min(480px, calc(100vw - var(--space-8)));
+  max-height: calc(100dvh - var(--space-12));
+  overflow-y: auto;
+  background: var(--panel-bg-raised);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-panel);
+  pointer-events: auto;
+}
+
+.card-head {
+  padding: var(--space-6) var(--space-6) 0;
+}
+
+.card-title {
+  margin-top: var(--space-2);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 800;
+  line-height: var(--leading-tight);
+  color: var(--paper);
+}
+
+.card-body {
+  padding: var(--space-4) var(--space-6);
+  color: var(--paper-dim);
+}
+
+.card-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 0 var(--space-6) var(--space-6);
+}
+
+.card-choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  width: 100%;
+  min-height: var(--tap);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-md);
+  color: var(--paper);
+  font-weight: 600;
+  text-align: left;
+  transition: background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+
+.card-choice:hover {
+  background: var(--ink-700);
+  border-color: var(--paper-faint);
+}
+
+.card-choice-effect {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------------------
+   13. ELECTION NIGHT — broadcast ticker + national total + 25% tracker.
+   The map is the chart; numbers count once, then hold still.
+   -------------------------------------------------------------------------- */
+.results-bar {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--space-16, 4rem) + var(--safe-bottom));
+  transform: translateX(-50%);
+  z-index: var(--z-hud);
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-4) var(--space-6);
+  background: var(--panel-bg);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-bar);
+  pointer-events: auto;
+  max-width: calc(100vw - var(--space-8));
+}
+
+.results-total {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 800;
+  color: var(--white);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+/* 24-county / 25% threshold: a simple progress line, gold fill. */
+.threshold {
+  min-width: 180px;
+}
+
+.threshold-track {
+  height: 6px;
+  margin-top: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--ink-600);
+  overflow: hidden;
+}
+
+.threshold-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: var(--radius-pill);
+  background: var(--gold);
+  transition: width var(--dur-support) var(--ease-in-out);
+}
+
+.ticker {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: var(--z-ticker);
+  display: flex;
+  align-items: stretch;
+  min-height: calc(44px + var(--safe-bottom));
+  padding-bottom: var(--safe-bottom);
+  background: var(--ink-950);
+  border-top: 2px solid var(--gold);
+  overflow: hidden;
+  pointer-events: auto;
+}
+
+.ticker-label {
+  display: flex;
+  align-items: center;
+  flex: none;
+  padding: 0 var(--space-4);
+  background: var(--gold);
+  color: var(--gold-ink);
+  font-family: var(--font-display);
+  font-size: var(--text-caption);
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.ticker-viewport {
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+
+/* Felix duplicates the track content once for a seamless loop and sets
+   animation-duration from content width. Pauses on hover/focus. */
+.ticker-track {
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+  padding-inline: var(--space-6);
+  white-space: nowrap;
+  animation: ticker-scroll 40s linear infinite;
+  will-change: transform;
+}
+
+.ticker:hover .ticker-track,
+.ticker:focus-within .ticker-track {
+  animation-play-state: paused;
+}
+
+@keyframes ticker-scroll {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+.ticker-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--paper-dim);
+}
+
+.ticker-item strong {
+  color: var(--paper);
+  font-weight: 700;
+}
+
+.ticker-item .is-you   { color: var(--green-bright); font-weight: 700; }
+.ticker-item .is-rival { color: var(--red-bright); font-weight: 700; }
+
+.ticker-sep {
+  color: var(--gold);
+  font-weight: 700;
+}
+
+/* Win / runoff end screens reuse .title-screen; gold wash for a win. */
+.end-screen--win {
+  background: linear-gradient(
+    to top,
+    rgb(46 36 6 / 0.88) 0%,
+    rgb(7 13 24 / 0.45) 45%,
+    rgb(7 13 24 / 0) 70%
+  );
+}
+
+/* --------------------------------------------------------------------------
+   14. TOAST — turn summary / feedback, top-centre below the HUD.
+   -------------------------------------------------------------------------- */
+.toast {
+  position: absolute;
+  top: calc(var(--hud-height) + var(--safe-top) + var(--space-4));
+  left: 50%;
+  transform: translate(-50%, -8px);
+  z-index: var(--z-modal);
+  max-width: calc(100vw - var(--space-8));
+  padding: var(--space-3) var(--space-5);
+  background: var(--panel-bg-raised);
+  border: 1px solid var(--hairline);
+  border-left: 3px solid var(--gold);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-bar);
+  color: var(--paper);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity var(--dur-fade) var(--ease-out),
+    transform var(--dur-fade) var(--ease-out),
+    visibility 0s linear var(--dur-fade);
+}
+
+.toast.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+  transition: opacity var(--dur-fade) var(--ease-out),
+    transform var(--dur-fade) var(--ease-out);
+}
+
+/* --------------------------------------------------------------------------
+   15. RESPONSIVE — tablet, then phone. Map stays the interface at every size.
+   -------------------------------------------------------------------------- */
+@media (max-width: 1024px) {
+  :root {
+    --panel-width: 340px;
+  }
+
+  .hud-stats {
+    gap: var(--space-5);
+  }
+}
+
+@media (max-width: 768px) {
+  :root {
+    --hud-height: 52px;
+    --dock-height: 68px;
+  }
+
+  /* HUD: brand + turn left, two key stats right; drop the rest to panel. */
+  .hud-top {
+    gap: var(--space-4);
+    padding-inline:
+      calc(var(--space-4) + var(--safe-left))
+      calc(var(--space-4) + var(--safe-right));
+  }
+
+  .hud-stat--secondary {
+    display: none;
+  }
+
+  .hud-stats {
+    gap: var(--space-4);
+  }
+
+  .hud-stat-value {
+    font-size: var(--text-sm);
+  }
+
+  /* Dock: full-width thumb bar, equal quarters. */
+  .dock {
+    left: calc(var(--space-3) + var(--safe-left));
+    right: calc(var(--space-3) + var(--safe-right));
+    bottom: calc(var(--space-3) + var(--safe-bottom));
+    transform: none;
+    max-width: none;
+  }
+
+  .dock-btn {
+    flex: 1;
+    min-width: 0;
+    min-height: var(--tap);
+    padding-inline: var(--space-1);
+  }
+
+  .dock-label {
+    font-size: var(--text-kicker);
+  }
+
+  .dock-cost {
+    display: none;                 /* cost lives in the panel/card on phone */
+  }
+
+  /* County panel becomes a bottom sheet. Felix: drag on .panel-grabber /
+     .panel-head toggles .is-expanded (see DESIGN-NOTES.md). */
+  .county-panel {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    max-width: none;
+    max-height: 62dvh;
+    border-inline: 0;
+    border-bottom: 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    transform: translateY(calc(100% + var(--space-4)));
+  }
+
+  .county-panel.is-open {
+    transform: translateY(0);
+  }
+
+  .county-panel.is-expanded {
+    max-height: 88dvh;
+  }
+
+  .panel-grabber {
+    display: block;
+    width: 40px;
+    height: 4px;
+    margin: var(--space-3) auto 0;
+    border-radius: var(--radius-pill);
+    background: var(--hairline-strong);
+    flex: none;
+  }
+
+  .panel-head {
+    padding-top: var(--space-3);
+  }
+
+  .panel-title {
+    font-size: var(--text-xl);
+  }
+
+  .panel-body,
+  .panel-head,
+  .panel-foot {
+    padding-inline: var(--space-4);
+  }
+
+  /* Title: bottom block, full-width primary action. */
+  .title-screen {
+    padding:
+      calc(var(--space-6) + var(--safe-top))
+      calc(var(--space-5) + var(--safe-right))
+      calc(var(--space-8) + var(--safe-bottom))
+      calc(var(--space-5) + var(--safe-left));
+  }
+
+  .title-sub {
+    font-size: var(--text-base);
+  }
+
+  .title-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .title-actions .btn {
+    width: 100%;
+  }
+
+  /* Election night: results stack above the ticker, ticker label shrinks. */
+  .results-bar {
+    left: calc(var(--space-3) + var(--safe-left));
+    right: calc(var(--space-3) + var(--safe-right));
+    bottom: calc(44px + var(--space-3) + var(--safe-bottom));
+    transform: none;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .results-total {
+    font-size: var(--text-xl);
+  }
+
+  .threshold {
+    min-width: 140px;
+    flex: 1;
+  }
+
+  .ticker-label {
+    padding-inline: var(--space-3);
+  }
+
+  .card {
+    width: calc(100vw - var(--space-6));
+  }
+}
+
+@media (max-width: 400px) {
+  .hud-brand-name {
+    letter-spacing: 0.14em;
+  }
+
+  .panel-stats {
+    gap: var(--space-3);
+  }
+
+  .panel-stats .stat + .stat {
+    padding-left: var(--space-3);
+  }
+
+  .stat-value {
+    font-size: var(--text-base);
+  }
+}
+
+/* Short landscape phones: keep the dock, shrink the sheet. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .county-panel {
+    max-height: 100dvh;
+  }
+
+  .title-name {
+    font-size: clamp(2rem, 10vh, 3.5rem);
+  }
+
+  .title-actions {
+    margin-top: var(--space-4);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   16. REDUCED MOTION & FORCED COLOURS
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* Ticker holds still; Felix should also stop auto-advance in JS and let
+     the player step through results. Camera cuts instead of swoops (JS). */
+  .ticker-track {
+    animation: none;
+    transform: none;
+  }
+
+  .btn:active,
+  .dock-btn:active {
+    transform: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .btn,
+  .chip,
+  .dock,
+  .county-panel,
+  .card,
+  .card-choice {
+    border: 1px solid ButtonText;
+  }
+
+  .support-fill,
+  .threshold-fill {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+}

@@ -1,0 +1,1710 @@
+{
+  "metadata": {
+    "count": 47,
+    "centroids": "approximate, hand-entered",
+    "weight": "population-ish game weight 1-10, not registered voters",
+    "mpCount": "elected constituency MPs only (290 total; 12 nominated MPs have no county)",
+    "sources": [
+      "governors.csv",
+      "senators.csv (elected only)",
+      "woman-reps.csv",
+      "mps.csv",
+      "mcas.csv",
+      "mcas-nominated.csv"
+    ]
+  },
+  "counties": [
+    {
+      "code": 1,
+      "name": "Mombasa",
+      "region": "Coast",
+      "centroid": {
+        "lon": 39.67,
+        "lat": -4.04,
+        "approximate": true
+      },
+      "weight": 7,
+      "weightNote": "population-ish game weight 1-10, not registered voters",
+      "issues": [
+        "jobs",
+        "water",
+        "cost of living"
+      ],
+      "governor": {
+        "name": "Abdulswamad Shariff Nassir",
+        "party": "ODM",
+        "deputy": "Francis Thoya Foleni"
+      },
+      "senator": {
+        "name": "Mohamed Faki Mwinyihaji",
+        "party": "ODM"
+      },
+      "womanRep": {
+        "name": "Zamzam Mohamed Chimba",
+        "party": "ODM"
+      },
+      "mpCount": 6,
+      "mcaCount": {
+        "elected": 30,
+        "nominated": 11,
+        "total": 41
+      }
+    },
+    {
+      "code": 2,
+      "name": "Kwale",
+      "region": "Coast",
+      "centroid": {
+        "lon": 39.45,
+        "lat": -4.17,
+        "approximate": true
+      },
+      "weight": 5,
+      "weightNote": "population-ish game weight 1-10, not registered voters",
+      "issues": [
+        "water",
+        "jobs",
+        "health"
+      ],
+      "governor": {
+        "name": "Fatuma Achani",
+        "party": "UDA",
+        "deputy": "Josphat Chirema Kombo"
+      },
+      "senator": {
+        "name": "Issa Juma Boy",
+        "party": "ODM"
+      },
+      "womanRep": {
+        "name": "Fatuma Hamisi Masito",
+        "party": "ODM"
+      },
+      "mpCount": 4,
+      "mcaCount": {
+        "elected": 20,
+        "nominated": 10,
+        "total": 30
+      }
+    },
+    {
+      "code": 3,
+      "name": "Kilifi",
+      "region": "Coast",
+      "centroid": {
+        "lon": 39.85,
+        "lat": -3.51,
+        "approximate": true
+      },
+      "weight": 7,
+      "weightNote": "population-ish game weight 1-10, not registered voters",
+      "issues": [
+        "water",
+        "jobs",
+        "education"
+      ],
+      "governor": {
+        "name": "Gideon Mung'aro",
+        "party": "ODM",
+        "deputy": "Flora Mbetsa Chibule"
+      },
+      "senator": {
+        "name": "Stewart Madzayo",
+        "party": "ODM"
+      },
+      "womanRep": {
+        "name": "Gertrude Mbeyu Mwanyanje",
+        "party": "ODM"
+      },
+      "mpCount": 7,
+      "mcaCount": {
+        "elected": 35,
+        "nominated": 16,
+        "total": 51
+      }
+    },
+    {
+      "code": 4,
+      "name": "Tana River",
+      "region": "Coast",
+      "centroid": {
+        "lon": 40.06,
+        "lat": -1.98,
+        "approximate": true
+      },
+      "weight": 3,
+      "weightNote": "population-ish game weight 1-10, not registered voters",
+      "issues": [
+        "water",
+        "roads",
+        "health"
+      ],
+      "governor": {
+        "name": "Dhadho Godhana",
+        "party": "ODM",
+        "deputy": "Mahadh Ali Loka"
+      },
+      "senator": {
+        "name": "Danson Buya Mungatana",
+        "party": "UDA"
+      },
+      "womanRep": {
+        "name": "Amina Dika Abdullahi",
+        "party": "KANU"
+      },
+      "mpCount": 3,
+      "mcaCount": {
+        "elected": 15,
+        "nominated": 11,
+        "total": 26
+      }
+    },
+    {
+      "code": 5,
+      "name": "Lamu",
+      "region": "Coast",
+      "centroid": {
+        "lon": 40.9,
+        "lat": -2.27,
+        "approximate": true
+      },
+      "weight": 2,
+      "weightNote": "population-ish game weight 1-10, not registered voters",
+      "issues": [
+        "jobs",
+        "water",
+        "security"
+      ],
+      "governor": {
+        "name": "Issa Timamy",
+        "party": "ANC",
+        "deputy": "Mbarak Bahjaj"
+      },
+      "senator": {
+        "name": "Joseph Githuku Kamau",
+        "party": "JP"
+      },
+      "womanRep": {
+        "name": "Monicah Muthoni Marubu",
+        "party": "Independent"
+      },
+      "mpCount": 2,
+      "mcaCount": {
+        "elected": 10,
+        "nominated": 10,
+        "total": 20
+      }
+    },
+    {
+      "code": 6,
+      "name": "Taita-Taveta",
+      "region": "Coast",
+      "centroid": {
+        "lon": 38.36,
+        "lat": -3.4,
+        "approximate": true
+      },
+      "weight": 4,
+      "weightNote": "population-ish game weight 1-10, not registered voters",
+      "issues": [
+        "water",
+        "agriculture",
+        "roads"
+      ],
+      "governor": {
+        "name": "Andrew Mwadime",
+        "party": "Independent",
+        "deputy": "Christine Saru Kilalo"
+      },
+      "senator": {
+        "name": "Johnes Mwaruma",
+        "party": "ODM"
+      },
+      "womanRep": {
+        "name": "Lydia Haika Mnene Mizighi",
+        "party": "UDA"
+      },
+      "mpCount": 4,
+      "mcaCount": {
+        "elected": 20,
+        "nominated": 12,
+        "total": 32
+      }
+    },
+    {
+      "code": 7,
+      "name": "Garissa",
+      "region": "North Eastern",
+      "centroid": {
+        "lon": 40.65,
+        "lat": -0.45,
+        "approximate": true
+      },
+      "weight": 6,
+      "weightNote": "population-ish game weight 1-10, not registered voters",
+      "issues": [
+        "water",
+        "security",
+        "health"
+      ],
+      "governor": {
+        "name": "Nathif Jama",
+        "party": "ODM",
+        "deputy": "Abdi Dagane Muhumed"
+      },
+      "senator": {
+        "name": "Abdul Mohammed Haji",
+        "party": "JP"
+      },
+      "womanRep": {
+        "name": "Amina Udgoon Siyad",
+        "party": "JP"
+      },
+      "mpCount": 6,
+      "mcaCount": {
+        "elected": 30,
+        "nominated": 18,
+        "total": 48
+      }
+    },
+    {
+      "code": 8,
+      "name": "Wajir",
+      "region": "North Eastern",
+      "centroid": {
+        "lon": 40.06,
+        "lat": 1.75,
+        "approximate": true
+      },
+      "weight": 5,
+      "weightNote": "population-ish game weight 1-10, not registered voters",
+      "issues": [
+        "water",
+        "security",
+        "education"
+      ],
+      "governor": {
+        "name": "Ahmed Abdullahi",
+        "party": "ODM",
+        "deputy": "Ahmed Muhumed Abdi"
+      },
+      "senator": {
+        "name": "Mohamed Abass Sheikh",
+        "party": "UDM"
+      },
+      "womanRep": {
+        "name": "Fatuma Abdi Jehow",
+        "party": "ODM"
+      },
+      "mpCount": 6,
+      "mcaCount": {
+        "elected": 30,
+        "nominated": 15,
+        "total": 45
+      }
+    },
+    {
+      "code": 9,
+      "name": "Mandera",
+      "region": "North Eastern",
+      "centroid": {
+        "lon": 41.87,
+        "lat": 3.94,
+        "approximate": true
+      },
+      "weight": 6,
+      "weightNote": "population-ish game weight 1-10, not registered voters",
+      "issues": [
+        "water",
+        "security",
+        "roads"
+      ],
+      "governor": {
+        "name": "Mohamed Adan Khalif",
+        "party": "UDM",
+        "deputy": "Ali Maalim Mohamud"
+      },
+      "senator": {
+        "name": "Ali Ibrahim Roba",
+        "party": "UDM"
+      },
+      "womanRep": {
+        "name": "Umul Ker Kassim Sheikh",
+        "party": "UDM"
+      },
+      "mpCount": 6,
+      "mcaCount": {
+        "elected": 30,
+        "nominated": 20,
+        "total": 50
+      }
+    },
+    {
+      "code": 10,
+      "name": "Marsabit",
+      "region": "Eastern",
+      "centroid": {
+        "lon": 37.99,
+        "lat": 2.33,
+        "approximate": true
+      },
+      "weight": 4,
+      "weightNote": "population-ish game weight 1-10, not registered voters",
+      "issues": [
+        "water",
+        "security",
+        "roads"
+      ],
+      "governor": {
+        "name": "Mohamud Mohamed Ali",
+        "party": "UDM",
+        "deputy": "Solomon Gubo Riwe"
+      },
+      "senator": {
+        "name": "Mohamed Said Chute",
+        "party": "UDA"
+      },
+      "womanRep": {
+        "name": "Naomi Jillo Waqo",
+        "party": "UDA"
+      },
+      "mpCount": 4,
+      "mcaCount": {
+        "elected": 20,
+        "nominated": 13,
+        "total": 33
+      }
+    },
+    {
+      "code": 11,
+      "name": "Isiolo",
+      "region": "Eastern",
+      "centroid": {
+        "lon": 37.58,
+        "lat": 0.35,
+        "approximate": true
+      },
+      "weight": 3,
+      "weightNote": "population-ish game weight 1-10, not registered voters",
+      "issues": [
+        "water",
+        "security",
+        "jobs"
+      ],
+      "governor": {
+        "name": "Abdi Guyo",
+        "party": "Jubilee",
+        "deputy": "James Lowasa"
+      },
+      "senator": {
+        "name": "Fatuma Adan Dullo",
+        "party": "JP"
+      },
+      "womanRep": {
+        "name": "Mumina Gollo Bonaya",
+        "party": "JP"
+      },
+      "mpCount": 2,
+      "mcaCount": {
+        "elected": 10,
+        "nominated": 8,
+        "total": 18
+      }
+    },
+    {
+      "code": 12,
+      "name": "Meru",
+      "region": "Eastern",
+      "centroid": {
+        "lon": 37.65,
+        "lat": 0.05,
+        "approximate": true
+      },
+      "weight": 8,
+      "weightNote": "population-ish game weight 1-10, not registered voters",
+      "issues": [
+        "agriculture",
+        "roads",
+        "jobs"
+      ],
+      "governor": {
+        "name": "Isaac Mutuma",
+        "party": "Independent",
+        "deputy": "Linda Gakii Kiome"
+      },
+      "senator": {
+        "name": "Kathuri Murungi",
+        "party": "UDA"
+      },
+      "womanRep": {
+        "name": "Elizabeth Karambu Kailemia",
+        "party": "UDA"
+      },
+      "mpCount": 9,
+      "mcaCount": {
+        "elected": 45,
+        "nominated": 24,
+        "total": 69
+      }
+    },
+    {
+      "code": 13,
+      "name": "Tharaka-Nithi",
+      "region": "Eastern",
+      "centroid": {
+        "lon": 37.87,
+        "lat": -0.3,
+        "approximate": true
+      },
+      "weight": 4,
+      "weightNote": "population-ish game weight 1-10, not registered voters",
+      "issues": [
+        "agriculture",
+        "water",
+        "health"
+      ],
+      "governor": {
+        "name": "Muthomi Njuki",
+        "party": "UDA",
+        "deputy": "Muisrael Nyagah Derebia"
+      },
+      "senator": {
+        "name": "Mwenda Gataya Mo Fire",
+        "party": "UDA"
+      },
+      "womanRep": {
+        "name": "Susan Ngugi Nduyo",
+        "party": "TSP"
+      },
+      "mpCount": 3,
+      "mcaCount": {
+        "elected": 15,
+        "nominated": 8,
+        "total": 23
+      }
+    },
+    {
+      "code": 14,
+      "name": "Embu",
+      "region": "Eastern",
+      "centroid": {
+        "lon": 37.45,
+        "lat": -0.54,
+        "approximate": true
+      },
+      "weight": 5,
+      "weightNote": "population-ish game weight 1-10, not registered voters",
+      "issues": [
+        "agriculture",
+        "jobs",
+        "education"
+      ],
+      "governor": {
+        "name": "Cecily Mbarire",
+        "party": "UDA",
+        "deputy": "Justus Kinyua Mugo"
+      },
+      "senator": {
+        "name": "Alexander Mundigi Munyi",
+        "party": "DP"
+      },
+      "womanRep": {
+        "name": "Pamela Njoki Njeru",
+        "party": "UDA"
+      },
+      "mpCount": 4,
+      "mcaCount": {
+        "elected": 20,
+        "nominated": 10,
+        "total": 30
+      }
+    },
+    {
+      "code": 15,
+      "name": "Kitui",
+      "region": "Eastern",
+      "centroid": {
+        "lon": 38.01,
+        "lat": -1.37,
+        "approximate": true
+      },
+      "weight": 7,
+      "weightNote": "population-ish game weight 1-10, not registered voters",
+      "issues": [
+        "water",
+        "agriculture",
+        "roads"
+      ],
+      "governor": {
+        "name": "Julius Malombe",
+        "party": "Wiper (WDM)",
+        "deputy": "Augustine Wambua Kanani"
+      },
+      "senator": {
+        "name": "Enoch Kiio Wambua",
+        "party": "WDM"
+      },
+      "womanRep": {
+        "name": "Irene Muthoni Kasalu",
+        "party": "WDM"
+      },
+      "mpCount": 8,
+      "mcaCount": {
+        "elected": 40,
+        "nominated": 20,
+        "total": 60
+      }
+    },
+    {
+      "code": 16,
+      "name": "Machakos",
+      "region": "Eastern",
+      "centroid": {
+        "lon": 37.27,
+        "lat": -1.52,
+        "approximate": true
+      },
+      "weight": 8,
+      "weightNote": "population-ish game weight 1-10, not registered voters",
+      "issues": [
+        "jobs",
+        "water",
+        "cost of living"
+      ],
+      "governor": {
+        "name": "Wavinya Ndeti",
+        "party": "Wiper (WDM)",
+        "deputy": "Francis Mwangangi"
+      },
+      "senator": {
+        "name": "Agnes Kavindu Muthama",
+        "party": "WDM"
+      },
+      "womanRep": {
+        "name": "Joyce Kamene",
+        "party": "WDM"
+      },
+      "mpCount": 8,
+      "mcaCount": {
+        "elected": 40,
+        "nominated": 20,
+        "total": 60
+      }
+    },
+    {
+      "code": 17,
+      "name": "Makueni",
+      "region": "Eastern",
+      "centroid": {
+        "lon": 37.62,
+        "lat": -1.8,
+        "approximate": true
+      },
+      "weight": 7,
+      "weightNote": "population-ish game weight 1-10, not registered voters",
+      "issues": [
+        "water",
+        "agriculture",
+        "health"
+      ],
+      "governor": {
+        "name": "Mutula Kilonzo Jr.",
+        "party": "Wiper (WDM)",
+        "deputy": "Lucy Mulili"
+      },
+      "senator": {
+        "name": "Daniel Kitonga Maanzo",
+        "party": "WDM"
+      },
+      "womanRep": {
+        "name": "Rose Museo Mumo",
+        "party": "WDM"
+      },
+      "mpCount": 6,
+      "mcaCount": {
+        "elected": 30,
+        "nominated": 18,
+        "total": 48
+      }
+    },
+    {
+      "code": 18,
+      "name": "Nyandarua",
+      "region": "Central",
+      "centroid": {
+        "lon": 36.52,
+        "lat": -0.18,
+        "approximate": true
+      },
+      "weight": 6,
+      "weightNote": "population-ish game weight 1-10, not registered voters",
+      "issues": [
+        "agriculture",
+        "roads",
+        "education"
+      ],
+      "governor": {
+        "name": "Moses Kiarie Badilisha",
+        "party": "UDA",
+        "deputy": "John Mathara Mwangi"
+      },
+      "senator": {
+        "name": "John Muhia Methu",
+        "party": "UDA"
+      },
+      "womanRep": {
+        "name": "Faith Wairimu Gitau",
+        "party": "UDA"
+      },
+      "mpCount": 5,
+      "mcaCount": {
+        "elected": 25,
+        "nominated": 16,
+        "total": 41
+      }
+    },
+    {
+      "code": 19,
+      "name": "Nyeri",
+      "region": "Central",
+      "centroid": {
+        "lon": 36.95,
+        "lat": -0.42,
+        "approximate": true
+      },
+      "weight": 7,
+      "weightNote": "population-ish game weight 1-10, not registered voters",
+      "issues": [
+        "jobs",
+        "agriculture",
+        "health"
+      ],
+      "governor": {
+        "name": "Mutahi Kahiga",
+        "party": "UDA",
+        "deputy": "David Kinaniri Waroe Mwangi"
+      },
+      "senator": {
+        "name": "Wahome Wamatinga",
+        "party": "UDA"
+      },
+      "womanRep": {
+        "name": "Rahab Mukami Wachira",
+        "party": "UDA"
+      },
+      "mpCount": 6,
+      "mcaCount": {
+        "elected": 30,
+        "nominated": 12,
+        "total": 42
+      }
+    },
+    {
+      "code": 20,
+      "name": "Kirinyaga",
+      "region": "Central",
+      "centroid": {
+        "lon": 37.28,
+        "lat": -0.66,
+        "approximate": true
+      },
+      "weight": 6,
+      "weightNote": "population-ish game weight 1-10, not registered voters",
+      "issues": [
+        "agriculture",
+        "water",
+        "jobs"
+      ],
+      "governor": {
+        "name": "Anne Waiguru",
+        "party": "UDA",
+        "deputy": "David Githanda Wachira"
+      },
+      "senator": {
+        "name": "James Kamau Murango",
+        "party": "UDA"
+      },
+      "womanRep": {
+        "name": "Jane Njeri Maina",
+        "party": "UDA"
+      },
+      "mpCount": 4,
+      "mcaCount": {
+        "elected": 20,
+        "nominated": 12,
+        "total": 32
+      }
+    },
+    {
+      "code": 21,
+      "name": "Murang'a",
+      "region": "Central",
+      "centroid": {
+        "lon": 37.15,
+        "lat": -0.72,
+        "approximate": true
+      },
+      "weight": 8,
+      "weightNote": "population-ish game weight 1-10, not registered voters",
+      "issues": [
+        "jobs",
+        "agriculture",
+        "cost of living"
+      ],
+      "governor": {
+        "name": "Irungu Kang'ata",
+        "party": "UDA",
+        "deputy": "Stephen Mburu Munania"
+      },
+      "senator": {
+        "name": "Joe Nyutu",
+        "party": "UDA"
+      },
+      "womanRep": {
+        "name": "Betty Njeri Maina",
+        "party": "UDA"
+      },
+      "mpCount": 7,
+      "mcaCount": {
+        "elected": 35,
+        "nominated": 12,
+        "total": 47
+      }
+    },
+    {
+      "code": 22,
+      "name": "Kiambu",
+      "region": "Central",
+      "centroid": {
+        "lon": 36.83,
+        "lat": -1.17,
+        "approximate": true
+      },
+      "weight": 10,
+      "weightNote": "population-ish game weight 1-10, not registered voters",
+      "issues": [
+        "jobs",
+        "cost of living",
+        "roads"
+      ],
+      "governor": {
+        "name": "Kimani Wamatangi",
+        "party": "UDA",
+        "deputy": "Rosemary Njeri Kirika"
+      },
+      "senator": {
+        "name": "Paul Karungo Thang'wa",
+        "party": "UDA"
+      },
+      "womanRep": {
+        "name": "Anne Wanjiku Mugo Muratha",
+        "party": "UDA"
+      },
+      "mpCount": 12,
+      "mcaCount": {
+        "elected": 60,
+        "nominated": 26,
+        "total": 86
+      }
+    },
+    {
+      "code": 23,
+      "name": "Turkana",
+      "region": "Rift Valley",
+      "centroid": {
+        "lon": 35.58,
+        "lat": 3.12,
+        "approximate": true
+      },
+      "weight": 6,
+      "weightNote": "population-ish game weight 1-10, not registered voters",
+      "issues": [
+        "water",
+        "security",
+        "health"
+      ],
+      "governor": {
+        "name": "Jeremiah Lomorukai",
+        "party": "ODM",
+        "deputy": "John Lopeyok Erus"
+      },
+      "senator": {
+        "name": "James Lomenen Ekomwa",
+        "party": "JP"
+      },
+      "womanRep": {
+        "name": "Cecilia Asinyen Ngitit",
+        "party": "UDA"
+      },
+      "mpCount": 6,
+      "mcaCount": {
+        "elected": 30,
+        "nominated": 17,
+        "total": 47
+      }
+    },
+    {
+      "code": 24,
+      "name": "West Pokot",
+      "region": "Rift Valley",
+      "centroid": {
+        "lon": 35.12,
+        "lat": 1.62,
+        "approximate": true
+      },
+      "weight": 5,
+      "weightNote": "population-ish game weight 1-10, not registered voters",
+      "issues": [
+        "water",
+        "roads",
+        "education"
+      ],
+      "governor": {
+        "name": "Simon Kachapin",
+        "party": "UDA",
+        "deputy": "Robert Achaule Komole"
+      },
+      "senator": {
+        "name": "Julius Murgor",
+        "party": "UDA"
+      },
+      "womanRep": {
+        "name": "Rael Chepkemoi Kasiwai",
+        "party": "KUP"
+      },
+      "mpCount": 4,
+      "mcaCount": {
+        "elected": 20,
+        "nominated": 12,
+        "total": 32
+      }
+    },
+    {
+      "code": 25,
+      "name": "Samburu",
+      "region": "Rift Valley",
+      "centroid": {
+        "lon": 36.95,
+        "lat": 1.32,
+        "approximate": true
+      },
+      "weight": 3,
+      "weightNote": "population-ish game weight 1-10, not registered voters",
+      "issues": [
+        "water",
+        "security",
+        "health"
+      ],
+      "governor": {
+        "name": "Jonathan Lati Lelelit",
+        "party": "UDA",
+        "deputy": "Gabriel Lenengwesi Samia"
+      },
+      "senator": {
+        "name": "Steve Ltumbesi Lelegwe",
+        "party": "UDA"
+      },
+      "womanRep": {
+        "name": "Pauline Lenguris",
+        "party": "UDA"
+      },
+      "mpCount": 3,
+      "mcaCount": {
+        "elected": 15,
+        "nominated": 11,
+        "total": 26
+      }
+    },
+    {
+      "code": 26,
+      "name": "Trans Nzoia",
+      "region": "Rift Valley",
+      "centroid": {
+        "lon": 34.99,
+        "lat": 1.02,
+        "approximate": true
+      },
+      "weight": 7,
+      "weightNote": "population-ish game weight 1-10, not registered voters",
+      "issues": [
+        "agriculture",
+        "jobs",
+        "roads"
+      ],
+      "governor": {
+        "name": "George Natembeya",
+        "party": "DAP-K",
+        "deputy": "Philomena Bineah"
+      },
+      "senator": {
+        "name": "Allan Kiprotich Chesang",
+        "party": "UDA"
+      },
+      "womanRep": {
+        "name": "Lillian Chebet Siyoi",
+        "party": "UDA"
+      },
+      "mpCount": 5,
+      "mcaCount": {
+        "elected": 25,
+        "nominated": 8,
+        "total": 33
+      }
+    },
+    {
+      "code": 27,
+      "name": "Uasin Gishu",
+      "region": "Rift Valley",
+      "centroid": {
+        "lon": 35.27,
+        "lat": 0.51,
+        "approximate": true
+      },
+      "weight": 8,
+      "weightNote": "population-ish game weight 1-10, not registered voters",
+      "issues": [
+        "jobs",
+        "agriculture",
+        "cost of living"
+      ],
+      "governor": {
+        "name": "Jonathan Bii",
+        "party": "UDA",
+        "deputy": "Evans Kapkea"
+      },
+      "senator": {
+        "name": "Jackson Kiplagat Mandago",
+        "party": "UDA"
+      },
+      "womanRep": {
+        "name": "Gladys Jepkosgei Boss Shollei",
+        "party": "UDA"
+      },
+      "mpCount": 6,
+      "mcaCount": {
+        "elected": 30,
+        "nominated": 14,
+        "total": 44
+      }
+    },
+    {
+      "code": 28,
+      "name": "Elgeyo-Marakwet",
+      "region": "Rift Valley",
+      "centroid": {
+        "lon": 35.51,
+        "lat": 0.8,
+        "approximate": true
+      },
+      "weight": 5,
+      "weightNote": "population-ish game weight 1-10, not registered voters",
+      "issues": [
+        "roads",
+        "agriculture",
+        "education"
+      ],
+      "governor": {
+        "name": "Wisley Rotich",
+        "party": "UDA",
+        "deputy": "Grace Jerotich Cheserek"
+      },
+      "senator": {
+        "name": "William Kipkemoi Kisang",
+        "party": "UDA"
+      },
+      "womanRep": {
+        "name": "Jeptoo Ng'elechei Caroline",
+        "party": "Independent"
+      },
+      "mpCount": 4,
+      "mcaCount": {
+        "elected": 20,
+        "nominated": 12,
+        "total": 32
+      }
+    },
+    {
+      "code": 29,
+      "name": "Nandi",
+      "region": "Rift Valley",
+      "centroid": {
+        "lon": 35.11,
+        "lat": 0.18,
+        "approximate": true
+      },
+      "weight": 7,
+      "weightNote": "population-ish game weight 1-10, not registered voters",
+      "issues": [
+        "agriculture",
+        "jobs",
+        "health"
+      ],
+      "governor": {
+        "name": "Stephen Sang",
+        "party": "UDA",
+        "deputy": "Yulita Mitei Cheruiyot"
+      },
+      "senator": {
+        "name": "Samson Kiprotich Cherarkey",
+        "party": "UDA"
+      },
+      "womanRep": {
+        "name": "Cynthia Jepkosgei Muge",
+        "party": "UDA"
+      },
+      "mpCount": 6,
+      "mcaCount": {
+        "elected": 30,
+        "nominated": 14,
+        "total": 44
+      }
+    },
+    {
+      "code": 30,
+      "name": "Baringo",
+      "region": "Rift Valley",
+      "centroid": {
+        "lon": 35.98,
+        "lat": 0.67,
+        "approximate": true
+      },
+      "weight": 6,
+      "weightNote": "population-ish game weight 1-10, not registered voters",
+      "issues": [
+        "water",
+        "roads",
+        "security"
+      ],
+      "governor": {
+        "name": "Benjamin Cheboi",
+        "party": "UDA",
+        "deputy": "Felix Kiplagat Maiyo"
+      },
+      "senator": {
+        "name": "Vincent Kiprono Chemitei",
+        "party": "UDA"
+      },
+      "womanRep": {
+        "name": "Flowrence Jematiah Sergon",
+        "party": "UDA"
+      },
+      "mpCount": 6,
+      "mcaCount": {
+        "elected": 30,
+        "nominated": 15,
+        "total": 45
+      }
+    },
+    {
+      "code": 31,
+      "name": "Laikipia",
+      "region": "Rift Valley",
+      "centroid": {
+        "lon": 36.78,
+        "lat": 0.36,
+        "approximate": true
+      },
+      "weight": 5,
+      "weightNote": "population-ish game weight 1-10, not registered voters",
+      "issues": [
+        "water",
+        "security",
+        "jobs"
+      ],
+      "governor": {
+        "name": "Joshua Irungu",
+        "party": "UDA",
+        "deputy": "Reuben Kamuri Ngatia"
+      },
+      "senator": {
+        "name": "John Kinyua Nderitu",
+        "party": "UDA"
+      },
+      "womanRep": {
+        "name": "Jane Wangechi Kagiri",
+        "party": "UDA"
+      },
+      "mpCount": 3,
+      "mcaCount": {
+        "elected": 15,
+        "nominated": 8,
+        "total": 23
+      }
+    },
+    {
+      "code": 32,
+      "name": "Nakuru",
+      "region": "Rift Valley",
+      "centroid": {
+        "lon": 36.07,
+        "lat": -0.3,
+        "approximate": true
+      },
+      "weight": 10,
+      "weightNote": "population-ish game weight 1-10, not registered voters",
+      "issues": [
+        "jobs",
+        "cost of living",
+        "water"
+      ],
+      "governor": {
+        "name": "Susan Kihika",
+        "party": "UDA",
+        "deputy": "David Kipkemoi Kones"
+      },
+      "senator": {
+        "name": "Tabitha Karanja Keroche",
+        "party": "UDA"
+      },
+      "womanRep": {
+        "name": "Liza Chepkorir Chelule",
+        "party": "UDA"
+      },
+      "mpCount": 11,
+      "mcaCount": {
+        "elected": 55,
+        "nominated": 20,
+        "total": 75
+      }
+    },
+    {
+      "code": 33,
+      "name": "Narok",
+      "region": "Rift Valley",
+      "centroid": {
+        "lon": 35.87,
+        "lat": -1.08,
+        "approximate": true
+      },
+      "weight": 7,
+      "weightNote": "population-ish game weight 1-10, not registered voters",
+      "issues": [
+        "water",
+        "roads",
+        "education"
+      ],
+      "governor": {
+        "name": "Patrick Ole Ntutu",
+        "party": "UDA",
+        "deputy": "Koech Kiprono Tamalinye"
+      },
+      "senator": {
+        "name": "Ledama Olekina",
+        "party": "ODM"
+      },
+      "womanRep": {
+        "name": "Rebecca Noonaishi Tonkei",
+        "party": "UDA"
+      },
+      "mpCount": 6,
+      "mcaCount": {
+        "elected": 30,
+        "nominated": 19,
+        "total": 49
+      }
+    },
+    {
+      "code": 34,
+      "name": "Kajiado",
+      "region": "Rift Valley",
+      "centroid": {
+        "lon": 36.78,
+        "lat": -1.85,
+        "approximate": true
+      },
+      "weight": 8,
+      "weightNote": "population-ish game weight 1-10, not registered voters",
+      "issues": [
+        "water",
+        "jobs",
+        "roads"
+      ],
+      "governor": {
+        "name": "Joseph Ole Lenku",
+        "party": "ODM",
+        "deputy": "Martin Moshisho Martin"
+      },
+      "senator": {
+        "name": "Seki Lenku Ole Kanar",
+        "party": "UDA"
+      },
+      "womanRep": {
+        "name": "Leah Sopiato Sankaire",
+        "party": "UDA"
+      },
+      "mpCount": 5,
+      "mcaCount": {
+        "elected": 25,
+        "nominated": 16,
+        "total": 41
+      }
+    },
+    {
+      "code": 35,
+      "name": "Kericho",
+      "region": "Rift Valley",
+      "centroid": {
+        "lon": 35.29,
+        "lat": -0.37,
+        "approximate": true
+      },
+      "weight": 7,
+      "weightNote": "population-ish game weight 1-10, not registered voters",
+      "issues": [
+        "agriculture",
+        "jobs",
+        "education"
+      ],
+      "governor": {
+        "name": "Erick Mutai",
+        "party": "UDA",
+        "deputy": "Fredrick Kipngetich Kirui"
+      },
+      "senator": {
+        "name": "Aaron Kipkirui Cheruiyot",
+        "party": "UDA"
+      },
+      "womanRep": {
+        "name": "Beatrice Chepng'eno Kemei",
+        "party": "UDA"
+      },
+      "mpCount": 6,
+      "mcaCount": {
+        "elected": 30,
+        "nominated": 17,
+        "total": 47
+      }
+    },
+    {
+      "code": 36,
+      "name": "Bomet",
+      "region": "Rift Valley",
+      "centroid": {
+        "lon": 35.34,
+        "lat": -0.78,
+        "approximate": true
+      },
+      "weight": 7,
+      "weightNote": "population-ish game weight 1-10, not registered voters",
+      "issues": [
+        "agriculture",
+        "roads",
+        "health"
+      ],
+      "governor": {
+        "name": "Hillary Barchok",
+        "party": "UDA",
+        "deputy": "David Shadrack Rotich"
+      },
+      "senator": {
+        "name": "Hillary Kiprotich Sigei",
+        "party": "UDA"
+      },
+      "womanRep": {
+        "name": "Linet Chepkorir",
+        "party": "UDA"
+      },
+      "mpCount": 5,
+      "mcaCount": {
+        "elected": 25,
+        "nominated": 13,
+        "total": 38
+      }
+    },
+    {
+      "code": 37,
+      "name": "Kakamega",
+      "region": "Western",
+      "centroid": {
+        "lon": 34.75,
+        "lat": 0.28,
+        "approximate": true
+      },
+      "weight": 10,
+      "weightNote": "population-ish game weight 1-10, not registered voters",
+      "issues": [
+        "jobs",
+        "education",
+        "health"
+      ],
+      "governor": {
+        "name": "Fernandes Barasa",
+        "party": "ODM",
+        "deputy": "Ayub Savula"
+      },
+      "senator": {
+        "name": "Boni Khalwale",
+        "party": "UDA"
+      },
+      "womanRep": {
+        "name": "Elsie Busihile Muhanda",
+        "party": "ODM"
+      },
+      "mpCount": 12,
+      "mcaCount": {
+        "elected": 60,
+        "nominated": 30,
+        "total": 90
+      }
+    },
+    {
+      "code": 38,
+      "name": "Vihiga",
+      "region": "Western",
+      "centroid": {
+        "lon": 34.72,
+        "lat": 0.08,
+        "approximate": true
+      },
+      "weight": 6,
+      "weightNote": "population-ish game weight 1-10, not registered voters",
+      "issues": [
+        "jobs",
+        "water",
+        "education"
+      ],
+      "governor": {
+        "name": "Wilber Ottichilo",
+        "party": "ODM",
+        "deputy": "Wilberforce Kitiezo Gwadoya"
+      },
+      "senator": {
+        "name": "Godfrey Atieno Osotsi",
+        "party": "ODM"
+      },
+      "womanRep": {
+        "name": "Beatrice Kahai Adagala",
+        "party": "ANC"
+      },
+      "mpCount": 5,
+      "mcaCount": {
+        "elected": 25,
+        "nominated": 11,
+        "total": 36
+      }
+    },
+    {
+      "code": 39,
+      "name": "Bungoma",
+      "region": "Western",
+      "centroid": {
+        "lon": 34.56,
+        "lat": 0.57,
+        "approximate": true
+      },
+      "weight": 9,
+      "weightNote": "population-ish game weight 1-10, not registered voters",
+      "issues": [
+        "agriculture",
+        "jobs",
+        "roads"
+      ],
+      "governor": {
+        "name": "Kenneth Lusaka",
+        "party": "FORD-Kenya",
+        "deputy": "Janepher Chemtai Mbatiany"
+      },
+      "senator": {
+        "name": "David Wakoli Wafula",
+        "party": "FORD-Kenya"
+      },
+      "womanRep": {
+        "name": "Catherine Nanjala Wambilianga",
+        "party": "FORD-Kenya"
+      },
+      "mpCount": 9,
+      "mcaCount": {
+        "elected": 45,
+        "nominated": 17,
+        "total": 62
+      }
+    },
+    {
+      "code": 40,
+      "name": "Busia",
+      "region": "Western",
+      "centroid": {
+        "lon": 34.11,
+        "lat": 0.43,
+        "approximate": true
+      },
+      "weight": 7,
+      "weightNote": "population-ish game weight 1-10, not registered voters",
+      "issues": [
+        "jobs",
+        "health",
+        "water"
+      ],
+      "governor": {
+        "name": "Paul Otuoma",
+        "party": "ODM",
+        "deputy": "Arthur Odera"
+      },
+      "senator": {
+        "name": "Okiya Omtatah Okoiti",
+        "party": "NRA"
+      },
+      "womanRep": {
+        "name": "Catherine Nakhabi Omanyo",
+        "party": "ODM"
+      },
+      "mpCount": 7,
+      "mcaCount": {
+        "elected": 35,
+        "nominated": 18,
+        "total": 53
+      }
+    },
+    {
+      "code": 41,
+      "name": "Siaya",
+      "region": "Nyanza",
+      "centroid": {
+        "lon": 34.29,
+        "lat": 0.06,
+        "approximate": true
+      },
+      "weight": 7,
+      "weightNote": "population-ish game weight 1-10, not registered voters",
+      "issues": [
+        "jobs",
+        "health",
+        "education"
+      ],
+      "governor": {
+        "name": "James Orengo",
+        "party": "ODM",
+        "deputy": "William Oduol"
+      },
+      "senator": {
+        "name": "Oburu Oginga",
+        "party": "ODM"
+      },
+      "womanRep": {
+        "name": "Christine Ombaka Oduor",
+        "party": "ODM"
+      },
+      "mpCount": 6,
+      "mcaCount": {
+        "elected": 30,
+        "nominated": 12,
+        "total": 42
+      }
+    },
+    {
+      "code": 42,
+      "name": "Kisumu",
+      "region": "Nyanza",
+      "centroid": {
+        "lon": 34.77,
+        "lat": -0.09,
+        "approximate": true
+      },
+      "weight": 8,
+      "weightNote": "population-ish game weight 1-10, not registered voters",
+      "issues": [
+        "jobs",
+        "water",
+        "cost of living"
+      ],
+      "governor": {
+        "name": "Anyang' Nyong'o",
+        "party": "ODM",
+        "deputy": "Matthew Ochieng Owili"
+      },
+      "senator": {
+        "name": "Tom Odhiambo Ojienda",
+        "party": "ODM"
+      },
+      "womanRep": {
+        "name": "Ruth Adhiambo Odinga",
+        "party": "ODM"
+      },
+      "mpCount": 7,
+      "mcaCount": {
+        "elected": 35,
+        "nominated": 12,
+        "total": 47
+      }
+    },
+    {
+      "code": 43,
+      "name": "Homa Bay",
+      "region": "Nyanza",
+      "centroid": {
+        "lon": 34.46,
+        "lat": -0.53,
+        "approximate": true
+      },
+      "weight": 8,
+      "weightNote": "population-ish game weight 1-10, not registered voters",
+      "issues": [
+        "health",
+        "jobs",
+        "water"
+      ],
+      "governor": {
+        "name": "Gladys Wanga",
+        "party": "ODM",
+        "deputy": "Danish Otieno Onyango"
+      },
+      "senator": {
+        "name": "Moses Otieno Kajwang'",
+        "party": "ODM"
+      },
+      "womanRep": {
+        "name": "Bensuda Joyce Atieno Osogo",
+        "party": "ODM"
+      },
+      "mpCount": 8,
+      "mcaCount": {
+        "elected": 40,
+        "nominated": 14,
+        "total": 54
+      }
+    },
+    {
+      "code": 44,
+      "name": "Migori",
+      "region": "Nyanza",
+      "centroid": {
+        "lon": 34.47,
+        "lat": -1.06,
+        "approximate": true
+      },
+      "weight": 8,
+      "weightNote": "population-ish game weight 1-10, not registered voters",
+      "issues": [
+        "agriculture",
+        "jobs",
+        "security"
+      ],
+      "governor": {
+        "name": "Ochillo Ayacko",
+        "party": "ODM",
+        "deputy": "Joseph Gimunta Mahiri"
+      },
+      "senator": {
+        "name": "Eddy Gicheru Oketch",
+        "party": "ODM"
+      },
+      "womanRep": {
+        "name": "Fatuma Zainabu Mohammed",
+        "party": "Independent"
+      },
+      "mpCount": 8,
+      "mcaCount": {
+        "elected": 40,
+        "nominated": 19,
+        "total": 59
+      }
+    },
+    {
+      "code": 45,
+      "name": "Kisii",
+      "region": "Nyanza",
+      "centroid": {
+        "lon": 34.77,
+        "lat": -0.68,
+        "approximate": true
+      },
+      "weight": 9,
+      "weightNote": "population-ish game weight 1-10, not registered voters",
+      "issues": [
+        "jobs",
+        "education",
+        "cost of living"
+      ],
+      "governor": {
+        "name": "Simba Arati",
+        "party": "ODM",
+        "deputy": "Elijah Chweya Obebo"
+      },
+      "senator": {
+        "name": "Richard Momoima Onyonka",
+        "party": "ODM"
+      },
+      "womanRep": {
+        "name": "Donya Dorice Aburi",
+        "party": "WDM"
+      },
+      "mpCount": 9,
+      "mcaCount": {
+        "elected": 45,
+        "nominated": 26,
+        "total": 71
+      }
+    },
+    {
+      "code": 46,
+      "name": "Nyamira",
+      "region": "Nyanza",
+      "centroid": {
+        "lon": 34.93,
+        "lat": -0.56,
+        "approximate": true
+      },
+      "weight": 6,
+      "weightNote": "population-ish game weight 1-10, not registered voters",
+      "issues": [
+        "agriculture",
+        "education",
+        "roads"
+      ],
+      "governor": {
+        "name": "Amos Nyaribo",
+        "party": "UPA",
+        "deputy": "James Ondicho Gesami"
+      },
+      "senator": {
+        "name": "Erick Okongo Mogeni",
+        "party": "ODM"
+      },
+      "womanRep": {
+        "name": "Jerusha Momanyi Mongina",
+        "party": "JP"
+      },
+      "mpCount": 4,
+      "mcaCount": {
+        "elected": 20,
+        "nominated": 15,
+        "total": 35
+      }
+    },
+    {
+      "code": 47,
+      "name": "Nairobi",
+      "region": "Nairobi",
+      "centroid": {
+        "lon": 36.82,
+        "lat": -1.29,
+        "approximate": true
+      },
+      "weight": 10,
+      "weightNote": "population-ish game weight 1-10, not registered voters",
+      "issues": [
+        "jobs",
+        "cost of living",
+        "health"
+      ],
+      "governor": {
+        "name": "Johnson Sakaja",
+        "party": "UDA",
+        "deputy": "James Njoroge Muchiri"
+      },
+      "senator": {
+        "name": "Edwin Watenya Sifuna",
+        "party": "ODM"
+      },
+      "womanRep": {
+        "name": "Esther Muthomi Passaris",
+        "party": "ODM"
+      },
+      "mpCount": 17,
+      "mcaCount": {
+        "elected": 85,
+        "nominated": 39,
+        "total": 124
+      }
+    }
+  ]
+}
