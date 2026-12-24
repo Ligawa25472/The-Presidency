@@ -1,0 +1,6 @@
+#scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#app{position:fixed;inset:0;pointer-events:none}
+#app :is(button,a){pointer-events:auto}
+.hud-top,.dock,.county-panel,.title-screen,.ticker,.card{pointer-events:auto}
+[hidden]{display:none!important}
+.card-body p+p{margin-top:12px}
