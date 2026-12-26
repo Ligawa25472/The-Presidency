@@ -420,3 +420,381 @@ body.is-governing .joystick{bottom:calc(66dvh + 12px)}
  .mission-banner{top:calc(238px + var(--safe-top,0px))}
  body.is-governing .joystick{bottom:calc(74dvh + 8px);width:84px;height:84px}
 }
+
+/* ==========================================================================
+   HAND-PAINTED PASS — kill the AI tells.
+   Was: navy glass, smooth gradients, pill-perfect symmetry, soft glows.
+   Now: matatu signboard + newspaper poster. Warm paper, ink, flag red,
+   matatu green, ochre. Hard offset shadows (paint, not blur), uneven
+   corners, tape strips, stickers stuck on slightly crooked, print
+   misregistration on the big type. Overrides only — every class/ID the
+   game code uses is untouched.
+   ========================================================================== */
+:root{
+  --hand-paper:#f3e3bd; --hand-paper-2:#ecd7a4; --hand-cream:#fbf3da;
+  --hand-ink:#2a1c10; --hand-ink-soft:#5a4630;
+  --hand-green:#17603c; --hand-green-deep:#0e3d26;
+  --hand-red:#a62b1f; --hand-ochre:#e09a1c; --hand-ochre-bright:#f2b01e;
+  --hand-board:#22301f; /* painted signboard green-black, not navy */
+  --hand-grain:
+    radial-gradient(rgb(90 60 20/.16) 1px,transparent 1.5px),
+    radial-gradient(rgb(255 252 240/.4) 1px,transparent 1.5px);
+  --hand-grain-size:7px 7px,11px 11px;
+  --hand-grain-pos:0 0,3px 5px;
+  --hand-flag:linear-gradient(90deg,#1c1c1c 0 33.4%,var(--hand-red) 33.4% 66.7%,var(--hand-green) 66.7% 100%);
+  --hand-wobble:16px 4px 18px 6px/6px 18px 5px 15px; /* no two corners agree */
+}
+
+/* ---- Title: a poster pasted over the 3D scene, not a landing page ---- */
+.v2-title{background:none}
+.v2-logo-small{color:var(--hand-ochre-bright);letter-spacing:.34em;transform:rotate(-1.4deg);
+  text-shadow:2px 2px 0 var(--hand-red),4px 4px 0 rgb(0 0 0/.55)}
+.v2-game-name{color:var(--hand-cream);transform:rotate(-1.6deg);
+  -webkit-text-stroke:3px var(--hand-ink);
+  text-shadow:4px 4px 0 var(--hand-red),8px 8px 0 var(--hand-green-deep),13px 15px 0 rgb(0 0 0/.45)}
+.v2-tag{color:var(--hand-paper);transform:rotate(.6deg);
+  text-shadow:2px 2px 0 var(--hand-ink),4px 5px 0 rgb(0 0 0/.5)}
+.v2-you,.v2-rival{border:3px solid var(--hand-ink)!important;border-radius:var(--hand-wobble);
+  box-shadow:4px 5px 0 rgb(0 0 0/.55)}
+.v2-you{background:var(--hand-green);transform:rotate(-2deg)}
+.v2-rival{background:var(--hand-red);transform:rotate(1.6deg)}
+.v2-vs{color:var(--hand-ochre-bright);transform:rotate(-4deg);display:inline-block;
+  text-shadow:2px 2px 0 var(--hand-ink)}
+.v2-mission-line{background:var(--hand-paper);color:var(--hand-ink);transform:rotate(-.8deg);
+  padding:7px 16px;border:2px solid var(--hand-ink);border-radius:4px 14px 5px 12px;
+  box-shadow:4px 4px 0 rgb(0 0 0/.5);background-image:var(--hand-grain);
+  background-size:var(--hand-grain-size);background-position:var(--hand-grain-pos)}
+.v2-play{background:var(--hand-ochre-bright)!important;color:var(--hand-ink)!important;
+  border:4px solid var(--hand-ink)!important;border-radius:22px 6px 24px 8px/8px 24px 7px 20px!important;
+  box-shadow:0 7px 0 var(--hand-ink),10px 14px 0 rgb(0 0 0/.4)!important;
+  transform:rotate(-1.2deg);animation:handNudge 2.6s steps(1,end) infinite}
+.v2-play:hover{transform:rotate(0deg) translateY(-2px)}
+.v2-play:active{transform:rotate(-1.2deg) translateY(5px);box-shadow:0 2px 0 var(--hand-ink)!important}
+@keyframes handNudge{0%,88%,100%{rotate:0deg}90%{rotate:-1.6deg}94%{rotate:1.2deg}}
+.v2-how{background:var(--hand-paper)!important;color:var(--hand-ink)!important;
+  border:3px solid var(--hand-ink)!important;border-radius:6px 18px 7px 16px!important;
+  box-shadow:0 5px 0 var(--hand-ink)!important;transform:rotate(1deg)}
+.v2-controls-hint{color:var(--hand-paper);text-shadow:1px 2px 0 rgb(0 0 0/.8)}
+.win-box span{background:var(--hand-paper);background-image:var(--hand-grain);
+  background-size:var(--hand-grain-size);background-position:var(--hand-grain-pos);
+  color:var(--hand-ink);border:2px solid var(--hand-ink);border-radius:var(--hand-wobble);
+  box-shadow:4px 4px 0 rgb(0 0 0/.5)}
+.win-box span:nth-child(odd){transform:rotate(-1.3deg)}
+.win-box span:nth-child(even){transform:rotate(1.1deg) translateY(3px)}
+.win-box strong{color:var(--hand-red)}
+.how-strip{color:var(--hand-cream);text-shadow:1px 2px 0 rgb(0 0 0/.75)}
+.how-strip b{background:var(--hand-ochre-bright);color:var(--hand-ink);
+  border:2px solid var(--hand-ink);border-radius:55% 45% 52% 48%/48% 55% 45% 52%}
+.how-strip span:nth-child(2) b{transform:rotate(-6deg)}
+.how-strip span:nth-child(3) b{transform:rotate(5deg)}
+.candidate-setup-wrap{color:var(--hand-paper)}
+.candidate-setup-wrap summary{min-height:44px;display:flex;align-items:center}
+.title-disclaimer{color:rgb(243 227 189/.85);text-shadow:1px 1px 0 rgb(0 0 0/.7)}
+
+/* ---- HUD: painted scoreboard nailed across the top ---- */
+.game-hud{background:var(--hand-board)!important;backdrop-filter:none;
+  border-bottom:none;box-shadow:0 5px 0 rgb(0 0 0/.45)}
+.game-hud::after{content:"";display:block;height:6px;margin:2px -14px -10px;
+  background:var(--hand-flag)}
+.score-you .score-who{color:#9ed9ae}.score-rival .score-who{color:#f0a294}
+.score-side strong{text-shadow:3px 3px 0 rgb(0 0 0/.55)}
+.score-you strong{color:#9ed9ae}.score-rival strong{color:#f0a294}
+.tug{height:20px;border:2px solid var(--hand-cream);border-radius:12px 4px 13px 5px;
+  background:repeating-linear-gradient(-45deg,var(--hand-red) 0 10px,#8c2117 10px 20px)}
+.tug-fill{background:repeating-linear-gradient(-45deg,var(--hand-green) 0 10px,#1e7a4a 10px 20px);
+  border-radius:0}
+.tug-line{background:var(--hand-cream);width:4px;transform:rotate(1.5deg)}
+.goal-pill{background:var(--hand-paper);color:var(--hand-ink);border:2px solid var(--hand-ink);
+  border-radius:4px 12px 5px 11px;box-shadow:2px 3px 0 rgb(0 0 0/.45)}
+.goal-pill:nth-child(odd){transform:rotate(-1deg)}
+.goal-pill:nth-child(even){transform:rotate(.8deg)}
+.goal-pill.is-done{background:var(--hand-green);border-color:var(--hand-ink);color:var(--hand-cream)}
+.week-pill,.moves-pill,.money-pill,.score-pill,.combo-pill{
+  border:2px solid var(--hand-ink);border-radius:5px 13px 6px 12px;
+  box-shadow:2px 3px 0 rgb(0 0 0/.45)}
+.week-pill{background:var(--hand-cream);color:var(--hand-ink);transform:rotate(-.7deg)}
+.money-pill{background:var(--hand-paper-2);color:var(--hand-ink);transform:rotate(.6deg)}
+.score-pill{background:var(--hand-cream);color:var(--hand-ink)}
+.moves-pill{background:var(--hand-ochre-bright);color:var(--hand-ink);transform:rotate(-1.2deg)}
+.moves-pill.is-empty{background:var(--hand-red);color:#fff}
+.combo-pill{background:var(--hand-ochre-bright);color:var(--hand-ink);transform:rotate(1.4deg)}
+.week-dots i{background:rgb(243 227 189/.3);border-radius:52% 48% 45% 55%}
+.week-dots i.done{background:#57b87e}.week-dots i.now{background:var(--hand-ochre-bright)}
+.game-hud .tool-btn{width:44px;height:44px;background:var(--hand-paper);color:var(--hand-ink);
+  border:2px solid var(--hand-ink);border-radius:50% 46% 52% 48%/48% 52% 46% 54%;
+  box-shadow:2px 3px 0 rgb(0 0 0/.45);font-weight:900}
+.game-hud .tool-btn:hover{background:var(--hand-ochre-bright);color:var(--hand-ink)}
+.sound-btn{min-height:44px;background:var(--hand-paper);color:var(--hand-ink);
+  border:2px solid var(--hand-ink);border-radius:5px 13px 6px 12px;font-weight:800}
+.sound-btn:hover{background:var(--hand-ochre-bright);color:var(--hand-ink)}
+.upgrade-btn{background:var(--hand-green);border:2px solid var(--hand-ink);
+  border-radius:5px 13px 6px 12px;box-shadow:2px 3px 0 rgb(0 0 0/.45);color:var(--hand-cream)}
+.mission-banner{background:var(--hand-paper);background-image:var(--hand-grain);
+  background-size:var(--hand-grain-size);background-position:var(--hand-grain-pos);
+  color:var(--hand-ink);border:2px solid var(--hand-ink);
+  border-radius:5px 16px 6px 14px;box-shadow:4px 4px 0 rgb(0 0 0/.5);
+  transform:translateX(-50%) rotate(-.7deg)}
+.mission-banner b{color:var(--hand-red)}
+
+/* ---- Coach + reward: a note taped to the windscreen ---- */
+.coach{background:var(--hand-paper)!important;background-image:var(--hand-grain);
+  background-size:var(--hand-grain-size);background-position:var(--hand-grain-pos);
+  border:3px solid var(--hand-ink)!important;border-radius:var(--hand-wobble)!important;
+  box-shadow:6px 7px 0 rgb(0 0 0/.5);transform:translateX(-50%) rotate(-.6deg)}
+.coach::before{content:"";position:absolute;top:-4px;left:34px;width:74px;height:16px;
+  background:rgb(224 154 28/.55);transform:rotate(-3deg);border-inline:2px dashed rgb(42 28 16/.35)}
+.coach-step{background:var(--hand-red);color:#fff;border:2px solid var(--hand-ink);
+  border-radius:54% 46% 50% 50%/46% 54% 48% 52%;transform:rotate(-5deg);
+  box-shadow:2px 3px 0 rgb(0 0 0/.4)}
+.coach-text{color:var(--hand-ink);font-weight:600}
+.coach-btn{background:var(--hand-green);color:var(--hand-cream);border:3px solid var(--hand-ink);
+  border-radius:6px 15px 7px 14px;box-shadow:0 4px 0 var(--hand-ink);transform:rotate(1deg)}
+.coach-btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--hand-ink)}
+.reward{background:var(--hand-paper);background-image:var(--hand-grain);
+  background-size:var(--hand-grain-size);background-position:var(--hand-grain-pos);
+  border:3px solid var(--hand-ink);border-radius:var(--hand-wobble);
+  box-shadow:7px 8px 0 rgb(0 0 0/.5)}
+.reward::before{content:"";position:absolute;top:-5px;left:50%;width:88px;height:18px;
+  margin-left:-44px;background:rgb(224 154 28/.55);transform:rotate(2.5deg);
+  border-inline:2px dashed rgb(42 28 16/.35)}
+.reward strong{color:var(--hand-green-deep);transform:rotate(-1.4deg);
+  text-shadow:2px 2px 0 rgb(224 154 28/.65)}
+.reward span{color:var(--hand-ink);font-weight:600}
+@keyframes rewardPop{0%{transform:translate(-50%,-50%) scale(.6) rotate(-5deg);opacity:0}
+  70%{transform:translate(-50%,-50%) scale(1.04) rotate(1.5deg);opacity:1}
+  100%{transform:translate(-50%,-50%) scale(1) rotate(-.8deg);opacity:1}}
+
+/* ---- Move dock: painted wooden signs, each hung a touch crooked ---- */
+.move-card{background:var(--hand-board)!important;color:var(--hand-cream);
+  border:3px solid var(--hand-ink)!important;
+  border-radius:14px 5px 16px 7px/7px 16px 6px 13px!important;
+  box-shadow:0 6px 0 rgb(0 0 0/.55)!important;position:relative}
+.move-card:nth-child(odd){transform:rotate(-.8deg)}
+.move-card:nth-child(even){transform:rotate(.7deg) translateY(2px)}
+.move-card:hover{transform:rotate(0deg) translateY(-2px)}
+.move-card:active{transform:translateY(4px);box-shadow:0 2px 0 rgb(0 0 0/.55)!important}
+.move-card .dock-label{color:var(--hand-cream);letter-spacing:.01em}
+.move-card .dock-effect{color:#9ed9ae}
+.move-card .dock-cost{color:var(--hand-paper-2)}
+.move-card.is-suggested{border-color:var(--hand-ochre-bright)!important;
+  box-shadow:0 6px 0 rgb(0 0 0/.55),0 0 0 3px var(--hand-red)!important;
+  animation:handNudge 1.6s steps(1,end) infinite}
+.move-end{background:#4a3510!important}
+.move-end.is-ready{background:var(--hand-ochre-bright)!important;color:var(--hand-ink);
+  animation:handNudge 1.4s steps(1,end) infinite}
+.move-end.is-ready .dock-label{color:var(--hand-ink)}
+.dock-emoji{filter:saturate(.85) contrast(1.05);display:inline-block;transform:rotate(-4deg)}
+
+/* ---- County panel + labels: paper file card, sticker labels ---- */
+.county-panel{background:var(--hand-paper)!important;background-image:var(--hand-grain);
+  background-size:var(--hand-grain-size);background-position:var(--hand-grain-pos);
+  color:var(--hand-ink);border:3px solid var(--hand-ink)!important;
+  border-radius:var(--hand-wobble)!important;box-shadow:6px 7px 0 rgb(0 0 0/.5)}
+.county-panel :is(.panel-verdict,.panel-issues,.leaders-details summary){color:var(--hand-ink)}
+.county-panel .panel-issues,.county-panel .leaders-details{color:var(--hand-ink-soft)}
+.county-tag{background:var(--hand-ochre-bright);color:var(--hand-ink);
+  border:2px solid var(--hand-ink);border-radius:3px 10px 4px 9px;
+  display:inline-block;transform:rotate(-2deg);box-shadow:2px 2px 0 rgb(0 0 0/.4)}
+.versus-you{color:var(--hand-green)}.versus-rival{color:var(--hand-red)}
+.versus-bar{border:2px solid var(--hand-ink);border-radius:10px 4px 11px 5px;
+  background:repeating-linear-gradient(-45deg,var(--hand-red) 0 9px,#8c2117 9px 18px)}
+.versus-bar i{background:repeating-linear-gradient(-45deg,var(--hand-green) 0 9px,#1e7a4a 9px 18px)}
+.btn-rally-big{background:var(--hand-ochre-bright);color:var(--hand-ink);
+  border:3px solid var(--hand-ink);border-radius:8px 18px 9px 16px;
+  box-shadow:0 6px 0 var(--hand-ink);transform:rotate(-.8deg)}
+.btn-rally-big:active{transform:translateY(4px);box-shadow:0 2px 0 var(--hand-ink)}
+.county-label{color:var(--hand-cream);text-shadow:1px 2px 0 rgb(20 26 16/.9)}
+.county-label.is-capital{color:var(--hand-ochre-bright)}
+.county-label.is-selected,.county-label.is-suggested{background:var(--hand-ochre-bright);
+  color:var(--hand-ink);border:2px solid var(--hand-ink);border-radius:3px 10px 4px 9px;
+  box-shadow:2px 2px 0 rgb(0 0 0/.45)}
+.county-label.is-suggested{animation:handNudge 1.6s steps(1,end) infinite}
+.legend{background:var(--hand-paper);color:var(--hand-ink);border:2px solid var(--hand-ink);
+  border-radius:var(--hand-wobble);box-shadow:4px 4px 0 rgb(0 0 0/.45);transform:rotate(-.8deg)}
+.legend-title{color:var(--hand-ink-soft)}
+.legend-bar{border:1.5px solid var(--hand-ink);border-radius:3px;
+  background:linear-gradient(90deg,var(--hand-red) 0 33%,var(--hand-ochre) 33% 66%,var(--hand-green) 66% 100%)}
+.legend-scale{color:var(--hand-ink-soft)}
+.end-total{color:var(--hand-cream);text-shadow:4px 4px 0 var(--hand-red),8px 8px 0 rgb(0 0 0/.5);
+  transform:rotate(-1.5deg)}
+.end-tests{color:var(--hand-paper)}
+.end-score{color:var(--hand-ochre-bright)}
+.game-how p{color:var(--hand-ink)}
+
+/* ---- Driving HUD: hand-painted dials and a paper map, not glass ---- */
+#minimap{border:3px solid var(--hand-ink);border-radius:var(--hand-wobble);
+  background:var(--hand-paper);box-shadow:5px 6px 0 rgb(0 0 0/.5);transform:rotate(-1deg)}
+.nav-arrow{color:var(--hand-ochre-bright);
+  text-shadow:2px 2px 0 var(--hand-ink),4px 4px 0 rgb(0 0 0/.45)}
+.nav-arrow-wrap{color:var(--hand-cream);text-shadow:1px 2px 0 rgb(0 0 0/.85)}
+.speedo{background:var(--hand-board);border:4px solid var(--hand-cream);
+  outline:3px solid var(--hand-ink);
+  box-shadow:0 7px 0 rgb(0 0 0/.55),inset 0 0 0 3px rgb(243 227 189/.25);
+  border-radius:52% 48% 50% 50%/48% 52% 49% 51%}
+.speedo strong{color:var(--hand-cream);text-shadow:2px 2px 0 rgb(0 0 0/.6)}
+.speedo span{color:var(--hand-ochre-bright)}
+.speedo em{background:var(--hand-green);border:1.5px solid var(--hand-ink);
+  border-radius:3px 8px 4px 7px;transform:rotate(4deg)}
+.boost-bar{background:rgb(243 227 189/.25);border:1.5px solid rgb(0 0 0/.5);border-radius:3px}
+.boost-bar i{background:repeating-linear-gradient(-45deg,var(--hand-ochre-bright) 0 7px,var(--hand-red) 7px 14px)}
+.joystick{background:rgb(34 48 31/.72);border:3px dashed rgb(243 227 189/.75);
+  border-radius:52% 48% 50% 50%/48% 52% 49% 51%;box-shadow:4px 5px 0 rgb(0 0 0/.45)}
+.joystick::after{color:var(--hand-paper);text-shadow:1px 2px 0 rgb(0 0 0/.85)}
+.joy-knob{background:var(--hand-ochre-bright);border:3px solid var(--hand-ink);
+  border-radius:54% 46% 52% 48%/47% 53% 48% 52%;
+  box-shadow:0 5px 0 rgb(0 0 0/.5),inset 0 0 0 4px rgb(251 243 218/.55)}
+.pedal{border:3px solid var(--hand-ink);border-radius:12px 5px 14px 6px;
+  box-shadow:0 6px 0 rgb(0 0 0/.55)}
+.pedal-gas{background:var(--hand-green)} .pedal-brake{background:var(--hand-red)}
+.drive-keys{color:var(--hand-paper);text-shadow:1px 2px 0 rgb(0 0 0/.85)}
+
+/* ---- President Simulator: the State House file, on paper ----
+   Cream dossier, green painted header with a flag stripe, stamped
+   chips, tab dividers like a ring binder, action cards as slips of
+   paper pinned up crooked, the report set like a newspaper column. */
+.president-ui{background:var(--hand-paper);background-image:var(--hand-grain);
+  background-size:var(--hand-grain-size);background-position:var(--hand-grain-pos);
+  border:3px solid var(--hand-ink);border-radius:20px 7px 22px 9px/9px 22px 8px 18px;
+  color:var(--hand-ink);box-shadow:8px 9px 0 rgb(0 0 0/.5)}
+.pres-top{background-color:var(--hand-green-deep);background-image:var(--hand-flag);
+  background-size:100% 6px;background-position:bottom;background-repeat:no-repeat;
+  color:var(--hand-cream);padding-bottom:16px}
+.pres-title{letter-spacing:.03em;text-shadow:2px 2px 0 rgb(0 0 0/.55);transform:rotate(-.6deg)}
+.pres-title span{color:var(--hand-ochre-bright)}
+.pres-approval strong{text-shadow:2px 2px 0 rgb(0 0 0/.55)}
+.pres-bar{background:rgb(251 243 218/.28);border:2px solid var(--hand-ink);border-radius:8px 3px 9px 4px}
+.pres-bar i{border-radius:0;
+  background-image:repeating-linear-gradient(-45deg,rgb(255 255 255/.22) 0 6px,transparent 6px 12px)}
+.pres-ap{color:var(--hand-ochre-bright)}
+.pres-ap span{color:var(--hand-cream)}
+.pres-chips span{background:var(--hand-cream);color:var(--hand-ink);
+  border:2px dashed rgb(42 28 16/.55);border-radius:4px 11px 5px 10px;
+  box-shadow:2px 2px 0 rgb(0 0 0/.28)}
+.pres-chips span:nth-child(odd){transform:rotate(-.9deg)}
+.pres-chips span:nth-child(even){transform:rotate(.7deg)}
+.pres-chips .bad{background:var(--hand-red);color:#fff;border-style:solid;border-color:var(--hand-ink)}
+.pres-tabs button{background:var(--hand-paper-2);color:var(--hand-ink);
+  border:2.5px solid var(--hand-ink);border-bottom-width:4px;
+  border-radius:12px 12px 4px 4px/14px 10px 4px 4px;box-shadow:0 3px 0 rgb(0 0 0/.35)}
+.pres-tabs button:nth-child(odd){transform:rotate(-.6deg)}
+.pres-tabs button:nth-child(even){transform:rotate(.5deg)}
+.pres-tabs button:hover{background:var(--hand-cream)}
+.pres-tabs button.is-on{background:var(--hand-ochre-bright);color:var(--hand-ink);
+  border-color:var(--hand-ink);transform:rotate(-1deg) translateY(-2px);
+  box-shadow:0 5px 0 rgb(0 0 0/.4)}
+.pres-card{background:var(--hand-cream);background-image:var(--hand-grain);
+  background-size:var(--hand-grain-size);background-position:var(--hand-grain-pos);
+  color:var(--hand-ink);border:2.5px solid var(--hand-ink);
+  border-radius:12px 4px 14px 6px/6px 14px 5px 11px;box-shadow:4px 5px 0 rgb(0 0 0/.4);
+  position:relative}
+.pres-card:nth-child(odd){transform:rotate(-.7deg)}
+.pres-card:nth-child(even){transform:rotate(.6deg)}
+.pres-card:hover:not(:disabled){transform:rotate(0deg) translateY(-2px);
+  box-shadow:5px 7px 0 rgb(0 0 0/.4)}
+.pres-card:active:not(:disabled){transform:translateY(3px);box-shadow:1px 2px 0 rgb(0 0 0/.4)}
+.pres-card:disabled{opacity:.45;box-shadow:2px 2px 0 rgb(0 0 0/.3)}
+/* the category stamp where an emoji used to sit */
+.pres-card-icon{display:inline-block;font-size:.68rem;font-weight:900;letter-spacing:.14em;
+  color:var(--hand-red);border:2px solid var(--hand-red);border-radius:3px;
+  padding:2px 7px;margin-bottom:6px;transform:rotate(-3deg);
+  mask-image:radial-gradient(rgb(0 0 0/.94) 1.3px,transparent 1.9px);mask-size:7px 7px}
+.pres-card strong{font-size:1.02rem}
+.pres-card small{color:var(--hand-ink-soft)}
+.pres-card em{color:var(--hand-green)}
+.pres-row{background:var(--hand-cream);color:var(--hand-ink);
+  border:2px solid var(--hand-ink);border-radius:11px 4px 13px 6px;
+  box-shadow:3px 4px 0 rgb(0 0 0/.35)}
+.pres-row:nth-child(odd){transform:rotate(-.35deg)}
+.pres-row small{color:var(--hand-ink-soft)}
+.pres-row button{background:var(--hand-red);color:#fff;border:2.5px solid var(--hand-ink);
+  border-radius:6px 13px 7px 12px;box-shadow:0 3px 0 var(--hand-ink)}
+.pres-row button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--hand-ink)}
+.pres-row select{background:var(--hand-paper);color:var(--hand-ink);
+  border:2.5px solid var(--hand-ink);border-radius:6px 13px 7px 12px;max-width:100%}
+.pres-panel{color:var(--hand-ink)}
+.pres-panel h3{font-family:Georgia,'Times New Roman',serif;font-style:italic;
+  border-bottom:3px double var(--hand-ink);padding-bottom:3px;transform:rotate(-.4deg)}
+.pres-note{color:var(--hand-ink-soft)}
+.pres-voice{font-family:Georgia,'Times New Roman',serif;font-style:italic;
+  background:var(--hand-cream);border-left:5px solid var(--hand-red);
+  border-radius:3px 12px 4px 10px;padding:9px 13px;box-shadow:3px 3px 0 rgb(0 0 0/.3);
+  transform:rotate(-.4deg)}
+.pres-voice b{font-style:normal;color:var(--hand-red)}
+.pres-bill{background:var(--hand-cream);background-image:var(--hand-grain);
+  background-size:var(--hand-grain-size);background-position:var(--hand-grain-pos);
+  color:var(--hand-ink);border:2.5px solid var(--hand-ink);
+  border-radius:var(--hand-wobble);box-shadow:4px 5px 0 rgb(0 0 0/.4);transform:rotate(-.5deg)}
+.pres-bill button,.pres-big{background:var(--hand-ochre-bright);color:var(--hand-ink);
+  border:3px solid var(--hand-ink);border-radius:7px 16px 8px 14px;
+  box-shadow:0 5px 0 var(--hand-ink)}
+.pres-bill button:active,.pres-big:active{transform:translateY(3px);box-shadow:0 2px 0 var(--hand-ink)}
+.pres-bill button:disabled,.pres-big:disabled{opacity:.45}
+/* the morning paper, pasted under the desk blotter */
+.pres-report{color:var(--hand-ink);font-family:Georgia,'Times New Roman',serif;
+  border-top:4px double var(--hand-ink);margin:4px 14px 0;padding:7px 2px 2px;
+  font-weight:600}
+.pres-report p:first-child{font-weight:800;letter-spacing:.01em}
+.pres-foot{padding-top:12px}
+.pres-end{background:var(--hand-ochre-bright);color:var(--hand-ink);
+  border:4px solid var(--hand-ink);border-radius:20px 7px 22px 9px/9px 22px 8px 18px;
+  box-shadow:0 6px 0 var(--hand-ink);transform:rotate(-.7deg)}
+.pres-end:hover:not(:disabled){transform:rotate(0deg) translateY(-1px)}
+.pres-end:active:not(:disabled){transform:translateY(4px);box-shadow:0 2px 0 var(--hand-ink)}
+.pres-new{background:var(--hand-cream);color:var(--hand-ink);
+  border:3px solid var(--hand-ink);border-radius:7px 18px 8px 16px;
+  box-shadow:0 5px 0 var(--hand-ink);transform:rotate(1deg)}
+.pres-new:active{transform:translateY(3px);box-shadow:0 2px 0 var(--hand-ink)}
+.pres-crisis{background:var(--hand-red);background-image:var(--hand-grain);
+  background-size:var(--hand-grain-size);background-position:var(--hand-grain-pos);
+  color:#fff;border:3.5px solid var(--hand-ink);
+  border-radius:var(--hand-wobble);box-shadow:7px 8px 0 rgb(0 0 0/.55);
+  transform:rotate(-.7deg)}
+.pres-crisis h2{font-family:Archivo,system-ui,sans-serif;font-weight:900;
+  text-transform:uppercase;letter-spacing:.02em;text-shadow:3px 3px 0 rgb(0 0 0/.5)}
+.pres-crisis button{background:var(--hand-paper);color:var(--hand-ink);
+  border:3px solid var(--hand-ink);border-radius:7px 16px 8px 14px;
+  box-shadow:0 5px 0 var(--hand-ink);text-align:left}
+.pres-crisis button:nth-of-type(even){transform:rotate(.6deg)}
+.pres-crisis button:active{transform:translateY(3px);box-shadow:0 2px 0 var(--hand-ink)}
+.pres-final{background:var(--hand-green-deep);color:var(--hand-cream)}
+.pres-final button{text-align:center}
+.bad{color:var(--hand-red)}
+.pres-chips .bad{color:#fff}
+
+/* ---- Focus: a marker pen ring, impossible to miss ---- */
+button:focus-visible,select:focus-visible,input:focus-visible,
+summary:focus-visible,a:focus-visible{
+  outline:3px dashed var(--hand-red);outline-offset:3px}
+.pres-top :focus-visible,.game-hud :focus-visible{outline-color:var(--hand-ochre-bright)}
+
+/* ---- Small phones: 360px must still read like a game ---- */
+@media(max-width:768px){
+  .pres-tabs button{flex:1 1 21%;min-height:48px;font-size:.86rem;padding:6px 4px}
+  .pres-chips span{font-size:.8rem;padding:4px 9px}
+  .pres-top{gap:9px;padding:9px 12px 14px}
+  .pres-title{font-size:1.08rem}
+  .move-card{min-height:88px}
+  .game-hud::after{margin-inline:-10px}
+  .coach{transform:translateX(-50%) rotate(-.4deg)}
+}
+@media(max-width:400px){
+  .president-ui{width:calc(100vw - 10px)}
+  .pres-grid{grid-template-columns:1fr 1fr;gap:7px}
+  .pres-card{padding:9px 10px;min-height:100px}
+  .pres-card strong{font-size:.94rem}
+  .pres-approval strong{font-size:1.2rem}.pres-bar{width:52px}
+  .pres-ap{font-size:1rem;letter-spacing:2px}
+  .pres-foot{gap:8px;padding-inline:10px}
+  .pres-new{padding:0 12px}.pres-end{font-size:1rem}
+  .pres-row>div{min-width:150px}
+  .game-dock{gap:7px;padding:8px}
+  .move-card .dock-label{font-size:.92rem}
+  .score-side{min-width:46px}
+  .goal-pill{font-size:.7rem}
+  .v2-game-name{-webkit-text-stroke-width:2px}
+}
+@media(prefers-reduced-motion:reduce){
+  .v2-play,.move-card.is-suggested,.move-end.is-ready,
+  .county-label.is-suggested{animation:none}
+  .move-card,.pres-card,.pres-tabs button{transition:none}
+}

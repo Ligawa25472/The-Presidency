@@ -1,29 +1,54 @@
 /**
- * THE PRESIDENCY — playable action mini-games (Grace Wanjiru + Samuel).
+ * THE PRESIDENCY — presidential action mini-games (Grace Wanjiru + Samuel).
  *
- * Four self-contained overlay games. Each renders into `container`,
+ * You are already President, governing. Four self-contained overlay games:
+ * a county baraza (playRally), a press briefing (playDebate), a market
+ * visit (playMarket) and a governors' meeting (playHandshake). Function
+ * names are kept for compatibility; everything the player reads is
+ * governing. Each renders into `container`,
  * plays in ~10–25 seconds, then resolves and removes itself completely
  * (DOM, timers, animation frames and listeners), restoring focus.
  *
  *   import { playRally, playDebate, playMarket, playHandshake }
  *     from './ui/actions';
  *
- *   const { score, label } = await playRally(appEl, 'Kisumu');
+ *   const { score, label } = await playRally(appEl, 'Kisumu'); // county baraza
  *   // score: 0..1 — scale it into support/funds however the move requires.
  *   // label: short outcome line, safe to show the player as-is.
  *
  * Closing with the ✕ button or Escape resolves early with the partial
  * score earned so far, so a game can never soft-lock a turn.
- * Keyboard: Space/Enter = main button, 1–3 debate answers, 1–9 market
+ * Keyboard: Space/Enter = main button, 1–3 briefing answers, 1–9 market
  * stalls, arrow keys move the handshake slider. All targets ≥ 48px.
  */
 import './actions.css';
+import {
+  JOURNALIST,
+  PRESS_QUESTIONS,
+  chantFor,
+  chiefOfStaffLine,
+  consequenceFor,
+  countyFlavour,
+  headlineFor,
+  journalistLine,
+  momentLine,
+  radioLine,
+  regionFlavour,
+  resultLabelFor,
+  socialPost,
+  traderGreeting,
+  variedPick,
+} from '../game/human';
 
 export type ActionResult = {
   /** 0..1 — 0 = flop, 1 = perfect play. */
   score: number;
-  /** Short player-facing outcome, e.g. "Roaring rally in Kisumu". */
+  /** Short player-facing outcome, e.g. "Kisumu roared — the chant followed the bus". */
   label: string;
+  /** Optional consequence story line, shown under the label. */
+  story?: string;
+  /** Optional headline/radio/social line, shown small under the story. */
+  sub?: string;
 };
 
 /* ------------------------------------------------------------------ */
@@ -62,12 +87,8 @@ function zoneScore(dist: number, half: number): number {
   return clamp01(0.6 * (1 - (dist - half) / 45)); // near miss fades to 0
 }
 
-function verdict(score: number): string {
-  if (score >= 0.92) return 'Perfect!';
-  if (score >= 0.75) return 'Great!';
-  if (score >= 0.5) return 'Good';
-  if (score >= 0.3) return 'Okay…';
-  return 'Missed';
+function verdict(score: number, seed = 'moment'): string {
+  return momentLine(score, seed);
 }
 
 type Tone = 'good' | 'great' | 'bad' | '';
@@ -118,7 +139,7 @@ function createStage(
   headText.append(instruction);
   const closeBtn = el('button', 'act-close', '×');
   closeBtn.type = 'button';
-  closeBtn.setAttribute('aria-label', 'Skip this action');
+  closeBtn.setAttribute('aria-label', 'Leave early — Neema will reschedule');
   head.append(headText, closeBtn);
 
   const meta = el('div', 'act-meta');
@@ -169,6 +190,8 @@ function createStage(
       const final: ActionResult = {
         score: clamp01(result.score),
         label: result.label,
+        story: result.story,
+        sub: result.sub,
       };
       disposers.splice(0).forEach((fn) => {
         try {
@@ -185,7 +208,20 @@ function createStage(
       resultBox.append(
         el('div', 'act-result-score', `${Math.round(final.score * 100)}%`),
         el('div', 'act-result-label', final.label),
-        el('div', 'act-result-sub', 'Back to the map…'),
+      );
+      if (final.story) {
+        const story = el('div', 'act-result-sub', final.story);
+        // A story sentence, not a label: undo the small-caps label styling.
+        story.style.textTransform = 'none';
+        story.style.letterSpacing = 'normal';
+        story.style.fontSize = '15px';
+        story.style.fontWeight = '500';
+        story.style.lineHeight = '1.45';
+        story.style.maxWidth = '42ch';
+        resultBox.append(story);
+      }
+      resultBox.append(
+        el('div', 'act-result-sub', final.sub ?? 'Peter is warming up the motorcade…'),
       );
       body.replaceChildren(resultBox);
       window.setTimeout(() => {
@@ -194,7 +230,7 @@ function createStage(
           previouslyFocused.focus({ preventScroll: true });
         }
         resolvePromise(final);
-      }, 950);
+      }, 2100); // long enough to read the story line
     },
   };
 
@@ -253,7 +289,7 @@ function timerBar(): { wrap: HTMLElement; fill: HTMLElement } {
 }
 
 /* ------------------------------------------------------------------ */
-/* 1. Rally — tap CHEER when the needle crosses the green zone         */
+/* 1. County baraza — answer the crowd when the needle crosses green  */
 /* ------------------------------------------------------------------ */
 
 export function playRally(
@@ -262,28 +298,25 @@ export function playRally(
 ): Promise<ActionResult> {
   const ROUNDS = 3;
   const scores: number[] = [];
+  const flavour = countyFlavour(countyName);
   const labelFor = (score: number): string =>
-    score >= 0.85
-      ? `Roaring rally in ${countyName}`
-      : score >= 0.65
-        ? `Strong rally in ${countyName}`
-        : score >= 0.45
-          ? `Warm welcome in ${countyName}`
-          : `Quiet rally in ${countyName}`;
+    resultLabelFor('baraza', countyName, score);
 
   const { stage, promise } = createStage(
     container,
     {
-      kicker: 'Rally',
+      kicker: `County Baraza · ${flavour.region}`,
       title: countyName,
       instruction:
-        'Tap <strong>CHEER</strong> when the needle is in the <strong>green</strong>. Centre = perfect. 3 rounds.',
+        `${flavour.scene} People here keep raising ${flavour.localIssue}. ` +
+        `${chiefOfStaffLine('baraza', countyName)} ` +
+        'Tap <strong>ANSWER THE CROWD</strong> when the needle crosses the <strong>green</strong> — ride the applause, three times.',
     },
     () => ({
       score: scores.length
         ? (scores.reduce((a, b) => a + b, 0) / ROUNDS) * 0.9
         : 0,
-      label: `Rally cut short in ${countyName}`,
+      label: `You left the ${countyName} baraza early — Neema’s team stayed to listen`,
     }),
   );
 
@@ -310,13 +343,13 @@ export function playRally(
   const needle = el('div', 'act-meter-needle');
   meter.append(zone, needle);
   const meterLabels = el('div', 'act-meter-labels');
-  meterLabels.append(el('span', undefined, 'Quiet'), el('span', undefined, 'Loud'));
+  meterLabels.append(el('span', undefined, 'A murmur'), el('span', undefined, 'Full chant'));
 
-  const cheerBtn = el('button', 'act-btn act-btn-gold act-btn-big', 'Cheer!');
+  const cheerBtn = el('button', 'act-btn act-btn-gold act-btn-big', 'Answer the crowd!');
   cheerBtn.type = 'button';
 
   stage.body.append(crowd, meter, meterLabels, cheerBtn);
-  stage.setFeedback('Ready…');
+  stage.setFeedback(chantFor(countyName));
   cheerBtn.focus({ preventScroll: true });
 
   const speeds = [58, 78, 100]; // needle units per second, per round
@@ -338,8 +371,14 @@ export function playRally(
     zone.style.width = `${width}%`;
     pos = dir > 0 ? 0 : 100;
     stage.setDots(round, ROUNDS);
-    stage.metaText.textContent = `Round ${round + 1} / ${ROUNDS}`;
-    stage.setFeedback(round === 0 ? 'Wait for green…' : 'Again — faster!');
+    stage.metaText.textContent = `Baraza moment ${round + 1} of ${ROUNDS}`;
+    stage.setFeedback(
+      round === 0
+        ? 'Wait for the applause to rise…'
+        : round === 1
+          ? 'Again — they are warmed up now'
+          : 'One more — make it count',
+    );
     last = performance.now();
   };
 
@@ -371,7 +410,7 @@ export function playRally(
     const score = zoneScore(Math.abs(pos - zoneCentre), half);
     scores.push(score);
     stage.setFeedback(
-      verdict(score),
+      score >= 0.85 ? chantFor(countyName) : verdict(score, `baraza:${countyName}`),
       score >= 0.85 ? 'great' : score >= 0.5 ? 'good' : 'bad',
     );
     crowd.classList.add('act-is-cheering');
@@ -389,7 +428,12 @@ export function playRally(
       round += 1;
       if (round >= ROUNDS) {
         const avg = scores.reduce((a, b) => a + b, 0) / ROUNDS;
-        stage.finish({ score: avg, label: labelFor(avg) });
+        stage.finish({
+          score: avg,
+          label: labelFor(avg),
+          story: consequenceFor('baraza', countyName, avg),
+          sub: headlineFor(countyName, avg),
+        });
       } else {
         dir = Math.random() < 0.5 ? 1 : -1;
         startRound();
@@ -403,85 +447,40 @@ export function playRally(
 }
 
 /* ------------------------------------------------------------------ */
-/* 2. Debate — 3 quick TV questions against the clock                  */
+/* 2. Press briefing — 3 quick questions from Zawadi, against the clock */
 /* ------------------------------------------------------------------ */
-
-interface DebateQuestion {
-  question: string;
-  choices: Array<{ text: string; quality: number }>; // quality 0..1
-}
-
-const DEBATE_QUESTIONS: DebateQuestion[] = [
-  {
-    question: '“Young people need jobs. Your plan?”',
-    choices: [
-      { text: 'Fund local businesses and skills training', quality: 1 },
-      { text: 'Promise a million jobs by Friday', quality: 0.25 },
-      { text: 'Blame the last government', quality: 0.45 },
-    ],
-  },
-  {
-    question: '“Food prices keep rising. What do you do?”',
-    choices: [
-      { text: 'Tell families to tighten their belts', quality: 0.1 },
-      { text: 'Cut farm costs and boost local supply', quality: 1 },
-      { text: 'Freeze every price in every shop', quality: 0.35 },
-    ],
-  },
-  {
-    question: '“How will you fight corruption?”',
-    choices: [
-      { text: 'Form another committee to study it', quality: 0.4 },
-      { text: 'Attack the question, not the problem', quality: 0.15 },
-      { text: 'Publish every contract, prosecute thieves', quality: 1 },
-    ],
-  },
-  {
-    question: '“Roads and water, or hospitals first?”',
-    choices: [
-      { text: 'Finish stalled projects before new promises', quality: 1 },
-      { text: 'Promise everything, everywhere, at once', quality: 0.3 },
-      { text: 'Pick the county that cheers loudest', quality: 0.2 },
-    ],
-  },
-];
 
 export function playDebate(
   container: HTMLElement,
-  rivalName = 'Your rival',
+  journalistName = JOURNALIST.name,
 ): Promise<ActionResult> {
   const QUESTIONS = 3;
   const TIME_MS = 8000;
-  const deck = shuffle(DEBATE_QUESTIONS).slice(0, QUESTIONS);
+  const deck = shuffle(PRESS_QUESTIONS).slice(0, QUESTIONS);
   const scores: number[] = [];
   const labelFor = (score: number): string =>
-    score >= 0.8
-      ? `Debate winner — ${rivalName} rattled`
-      : score >= 0.6
-        ? 'Strong debate performance'
-        : score >= 0.4
-          ? 'Held your own on TV'
-          : 'Rough night on TV';
+    resultLabelFor('press', 'State House', score);
 
   const { stage, promise } = createStage(
     container,
     {
-      kicker: 'TV Debate',
-      title: `You vs ${rivalName}`,
+      kicker: 'Presidential Press Briefing',
+      title: 'State House Briefing Room',
       instruction:
-        'Pick your answer <strong>fast</strong> — keys <strong>1–3</strong> work too. Strong answers win the audience.',
+        `${journalistLine()} ${chiefOfStaffLine('press', 'State House')} ` +
+        'Pick your answer <strong>before Zawadi taps her stopwatch</strong> — keys <strong>1–3</strong> work too.',
     },
     () => ({
       score: scores.length
         ? (scores.reduce((a, b) => a + b, 0) / QUESTIONS) * 0.9
         : 0,
-      label: 'Walked out of the debate',
+      label: 'You ended the briefing early — Zawadi raised an eyebrow',
     }),
   );
 
   const tv = el('div', 'act-tv');
   const tvTop = el('div', 'act-tv-top');
-  tvTop.append(el('span', 'act-live', 'Live'), el('span', 'act-tv-channel', 'National TV'));
+  tvTop.append(el('span', 'act-live', 'Live'), el('span', 'act-tv-channel', `With ${JOURNALIST.name}`));
 
   const podiums = el('div', 'act-podiums');
   const podium = (cls: string, initials: string, name: string) => {
@@ -493,17 +492,17 @@ export function playDebate(
     );
     return wrap;
   };
-  const rivalInitials =
-    rivalName
+  const journalistInitials =
+    journalistName
       .split(/\s+/)
       .filter(Boolean)
       .slice(0, 2)
       .map((w) => w[0]!.toUpperCase())
       .join('') || 'R';
   podiums.append(
-    podium('act-is-you', 'YOU', 'You'),
-    el('div', 'act-vs', 'VS'),
-    podium('act-is-rival', rivalInitials, rivalName),
+    podium('act-is-you', 'RAIS', 'You, the President'),
+    el('div', 'act-vs', 'Q&A'),
+    podium('act-is-rival', journalistInitials, journalistName),
   );
 
   const questionEl = el('p', 'act-question');
@@ -515,7 +514,7 @@ export function playDebate(
   const audienceFill = el('div', 'act-audience-fill');
   audienceTrack.append(audienceFill);
   const audienceLabels = el('div', 'act-meter-labels');
-  audienceLabels.append(el('span', undefined, 'You'), el('span', undefined, 'Audience'));
+  audienceLabels.append(el('span', undefined, 'Press room confidence'), el('span', undefined, ''));
   audience.append(audienceTrack, audienceLabels);
 
   tv.append(tvTop, podiums, questionEl, timer.wrap, choicesEl, audience);
@@ -536,15 +535,21 @@ export function playDebate(
   const nextQuestion = () => {
     if (index >= QUESTIONS) {
       const avg = scores.reduce((a, b) => a + b, 0) / QUESTIONS;
-      stage.finish({ score: avg, label: labelFor(avg) });
+      stage.finish({
+        score: avg,
+        label: labelFor(avg),
+        story: consequenceFor('press', 'State House', avg),
+        sub: radioLine('State House'),
+      });
       return;
     }
     answered = false;
     const q = deck[index];
     stage.setDots(index, QUESTIONS);
-    stage.metaText.textContent = `Question ${index + 1} / ${QUESTIONS}`;
-    stage.setFeedback('Your answer?');
-    questionEl.textContent = q.question;
+    stage.metaText.textContent = `Question ${index + 1} of ${QUESTIONS} · Zawadi is watching`;
+    stage.setFeedback('Your answer, Rais?');
+    questionEl.style.whiteSpace = 'pre-line';
+    questionEl.textContent = `${q.context}\n${q.question}`;
 
     const options = shuffle(q.choices);
     const buttons = options.map((choice, i) => {
@@ -579,12 +584,19 @@ export function playDebate(
     }
     stage.setFeedback(
       !picked
-        ? 'Out of time!'
+        ? 'Zawadi moves on: “Time.”'
         : quality >= 0.9
-          ? 'The audience loves it!'
+          ? variedPick(
+              [
+                'Zawadi nods. Pens are moving',
+                'A clear answer — the room feels it',
+                'That answer will lead the bulletin',
+              ],
+              'press:great',
+            )
           : quality >= 0.4
-            ? 'A safe answer'
-            : 'That landed badly…',
+            ? 'A safe answer — Zawadi taps her stopwatch'
+            : 'That raised more questions than it answered',
       quality >= 0.9 ? 'great' : quality >= 0.4 ? 'good' : 'bad',
     );
     updateAudience();
@@ -606,7 +618,7 @@ export function playDebate(
 }
 
 /* ------------------------------------------------------------------ */
-/* 3. Market — tap the glowing stalls, build a combo                   */
+/* 3. Market visit — greet traders, hear prices, build a combo         */
 /* ------------------------------------------------------------------ */
 
 export function playMarket(
@@ -623,6 +635,7 @@ export function playMarket(
   let timeLeftFrac = 0;
   let over = false;
 
+  const flavour = countyFlavour(countyName);
   const scoreNow = (): number =>
     clamp01(
       (hits / TARGETS) * 0.75 +
@@ -630,23 +643,19 @@ export function playMarket(
         (Math.min(bestCombo, TARGETS) / TARGETS) * 0.1,
     );
   const labelFor = (score: number): string =>
-    score >= 0.85
-      ? `The market loves you, ${countyName}`
-      : score >= 0.6
-        ? `Warm market welcome in ${countyName}`
-        : score >= 0.35
-          ? `A few handshakes in ${countyName}`
-          : `Quiet market in ${countyName}`;
+    resultLabelFor('market', countyName, score);
 
   const { stage, promise } = createStage(
     container,
     {
-      kicker: 'Market Walk',
+      kicker: `Presidential Market Visit · ${flavour.region}`,
       title: `${countyName} Market`,
       instruction:
-        'Tap the <strong>glowing stall</strong> — greet <strong>5 traders</strong> before time runs out. Fast taps build your combo. Keys <strong>1–9</strong> work too.',
+        `You are at ${flavour.market}. Someone presses ${flavour.food} on you before you can refuse. ` +
+        `${chiefOfStaffLine('market', countyName)} ` +
+        'Tap the <strong>glowing stall</strong> to greet <strong>five traders</strong> and hear real prices before the market closes. Keys <strong>1–9</strong> work too.',
     },
-    () => ({ score: scoreNow() * 0.9, label: `Left ${countyName} Market early` }),
+    () => ({ score: scoreNow() * 0.9, label: `You slipped out of ${countyName} market early` }),
   );
 
   const timer = timerBar();
@@ -668,20 +677,25 @@ export function playMarket(
   }
   stage.body.append(timer.wrap, grid);
   stage.setDots(0, TARGETS);
-  stage.metaText.textContent = 'Greet 5 traders';
-  stage.setFeedback('Find the glow!');
+  stage.metaText.textContent = 'Five traders to greet';
+  stage.setFeedback('Karibu! Find who is waving');
 
   const finishGame = () => {
     if (over) return;
     over = true;
     countdown.stop();
     const score = scoreNow();
-    stage.finish({ score, label: labelFor(score) });
+    stage.finish({
+      score,
+      label: labelFor(score),
+      story: consequenceFor('market', countyName, score),
+      sub: socialPost(countyName),
+    });
   };
 
   const countdown = startCountdown(timer.fill, TIME_MS, () => {
     timeLeftFrac = 0;
-    stage.setFeedback("Time's up!", 'bad');
+    stage.setFeedback('Market is closing — asante for coming', 'bad');
     stage.later(finishGame, 500);
   });
   stage.register(() => countdown.stop());
@@ -694,7 +708,7 @@ export function playMarket(
       stall.classList.toggle('act-is-target', i === target);
       stall.setAttribute(
         'aria-label',
-        i === target ? `Stall ${i + 1} — glowing, tap now` : `Stall ${i + 1}`,
+        i === target ? `Stall ${i + 1} — trader waving you over, tap now` : `Stall ${i + 1}`,
       );
     });
   };
@@ -712,14 +726,14 @@ export function playMarket(
       stage.later(() => stall.classList.remove('act-is-hit'), 450);
       stage.setDots(hits, TARGETS);
       stage.metaText.textContent =
-        combo >= 2 ? `Combo ×${combo}` : `${hits} / ${TARGETS} greeted`;
+        combo >= 2
+          ? `On a roll — ${combo} greetings in a row`
+          : `${hits} of ${TARGETS} traders greeted`;
       stage.metaText.classList.toggle('act-is-hot', combo >= 3);
       stage.setFeedback(
         hits >= TARGETS
-          ? 'Everyone greeted!'
-          : combo >= 3
-            ? `Combo ×${combo}!`
-            : 'Karibu! Next one…',
+          ? 'Everyone greeted — asante sana!'
+          : traderGreeting(countyName, hits - 1),
         combo >= 3 || hits >= TARGETS ? 'great' : 'good',
       );
       if (hits >= TARGETS) {
@@ -730,12 +744,22 @@ export function playMarket(
     } else {
       combo = 0;
       stage.metaText.classList.remove('act-is-hot');
-      stage.metaText.textContent = `${hits} / ${TARGETS} greeted`;
+      stage.metaText.textContent = `${hits} of ${TARGETS} traders greeted`;
       countdown.penalise(1000); // wrong stall costs a second
       const stall = stalls[i];
       stall.classList.add('act-is-wrong');
       stage.later(() => stall.classList.remove('act-is-wrong'), 320);
-      stage.setFeedback('Wrong stall — follow the glow!', 'bad');
+      stage.setFeedback(
+        variedPick(
+          [
+            'Pole! That trader just wanted a sale',
+            'Wrong stall — follow the wave',
+            'That stall was not waving at you',
+          ],
+          `market:wrong:${countyName}`,
+        ),
+        'bad',
+      );
     }
   };
 
@@ -750,7 +774,7 @@ export function playMarket(
 }
 
 /* ------------------------------------------------------------------ */
-/* 4. Handshake — slide your offer into the moving deal zone           */
+/* 4. Governors' meeting — slide the agreement into the moving zone    */
 /* ------------------------------------------------------------------ */
 
 export function playHandshake(
@@ -761,26 +785,23 @@ export function playHandshake(
   const TIME_MS = 12000;
   const widths = [26, 18]; // deal zone shrinks in round 2
   const scores: number[] = [];
+  const flavour = regionFlavour(region);
   const labelFor = (score: number): string =>
-    score >= 0.85
-      ? `Deal sealed with ${region}`
-      : score >= 0.65
-        ? `Warm handshake in ${region}`
-        : score >= 0.45
-          ? `Tense talks in ${region}`
-          : `No deal in ${region}`;
+    resultLabelFor('governors', region, score);
 
   const { stage, promise } = createStage(
     container,
     {
-      kicker: 'Negotiation',
-      title: region,
+      kicker: 'Governors’ Meeting',
+      title: `${region} Governors`,
       instruction:
-        'Slide your offer into the <strong>green deal zone</strong> — it drifts, so time it — then tap <strong>SHAKE</strong>.',
+        `${flavour.scene} The governors keep raising ${flavour.localIssue}. ` +
+        `${chiefOfStaffLine('governors', region)} ` +
+        'Slide the national–county agreement into the <strong>green zone</strong> both sides can live with, then <strong>shake on it</strong>.',
     },
     () => ({
       score: scores.length ? (scores.reduce((a, b) => a + b, 0) / ROUNDS) * 0.9 : 0,
-      label: `Talks cut short in ${region}`,
+      label: `You left the ${region} governors early — the tea went cold`,
     }),
   );
 
@@ -796,7 +817,7 @@ export function playHandshake(
     wrap.append(avatar, el('div', 'act-deal-name', name));
     return wrap;
   };
-  const centre = el('div', 'act-deal-centre', 'Deal?');
+  const centre = el('div', 'act-deal-centre', 'Tea?');
   const regionInitials =
     region
       .split(/\s+/)
@@ -804,7 +825,7 @@ export function playHandshake(
       .slice(0, 2)
       .map((w) => w[0]!.toUpperCase())
       .join('') || 'KE';
-  deal.append(side('YOU', 'You', true), centre, side(regionInitials, region, false));
+  deal.append(side('YOU', 'You', true), centre, side(regionInitials, `${region} governors`, false));
 
   const timer = timerBar();
 
@@ -817,12 +838,12 @@ export function playHandshake(
   slider.max = '100';
   slider.step = '1';
   slider.value = '12';
-  slider.setAttribute('aria-label', 'Your offer — slide into the green deal zone');
+  slider.setAttribute('aria-label', 'National–county agreement — slide into the green zone');
   track.append(zoneEl, slider);
   const sliderLabels = el('div', 'act-slider-labels');
   sliderLabels.append(
-    el('span', undefined, 'You give more'),
-    el('span', undefined, 'You take more'),
+    el('span', undefined, 'National govt funds more'),
+    el('span', undefined, 'Counties carry more'),
   );
   sliderWrap.append(track, sliderLabels);
 
@@ -851,8 +872,11 @@ export function playHandshake(
     const width = widths[round];
     zoneEl.style.width = `${width}%`;
     stage.setDots(round, ROUNDS);
-    stage.metaText.textContent = `Round ${round + 1} / ${ROUNDS}`;
-    stage.setFeedback(round === 0 ? 'Meet in the middle…' : 'One more deal — tighter!');
+    stage.metaText.textContent =
+      round === 0 ? 'First round — listen to the governors' : 'Second round — the tea is getting cold';
+    stage.setFeedback(
+      round === 0 ? 'Meet where both sides can live…' : 'One more round — closer this time',
+    );
     countdown?.stop();
     countdown = startCountdown(timer.fill, TIME_MS, () => shake(true));
     slider.focus({ preventScroll: true });
@@ -869,7 +893,7 @@ export function playHandshake(
       zoneEl.style.left = `${zoneCentre - width / 2}%`;
       const inZone = Math.abs(Number(slider.value) - zoneCentre) <= width / 2;
       centre.classList.toggle('act-is-close', inZone);
-      centre.textContent = inZone ? 'Deal!' : 'Deal?';
+      centre.textContent = inZone ? 'Sawa!' : 'Tea?';
     }
     raf = requestAnimationFrame(loop);
   };
@@ -884,16 +908,23 @@ export function playHandshake(
     const score = zoneScore(Math.abs(Number(slider.value) - zoneCentre), half);
     scores.push(score);
     stage.setFeedback(
-      timedOut ? "Time's up — hands shaken anyway" : verdict(score),
+      timedOut
+        ? 'Time — hands shaken anyway, tea poured'
+        : verdict(score, `governors:${region}`),
       score >= 0.85 ? 'great' : score >= 0.5 ? 'good' : 'bad',
     );
     centre.classList.toggle('act-is-close', score >= 0.7);
-    centre.textContent = score >= 0.7 ? 'Deal!' : 'Hmm…';
+    centre.textContent = score >= 0.7 ? 'Sawa!' : 'Hmm…';
     stage.later(() => {
       round += 1;
       if (round >= ROUNDS) {
         const avg = scores.reduce((a, b) => a + b, 0) / ROUNDS;
-        stage.finish({ score: avg, label: labelFor(avg) });
+        stage.finish({
+          score: avg,
+          label: labelFor(avg),
+          story: consequenceFor('governors', region, avg),
+          sub: headlineFor(region, avg),
+        });
       } else {
         startRound();
       }
