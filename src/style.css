@@ -129,3 +129,139 @@
 #scrim{z-index:65}
 #modal .card{z-index:70}
 @media (max-width:520px){#home{display:none}}
+
+/* ===== Friendly game overhaul (Vanesa verdict 26 Dec: not user friendly,
+   not a game) — scoreboard, coach, big moves, rewards. Mobile-first. ===== */
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.game-title .title-name{font-size:clamp(2.6rem,9vw,5rem);line-height:1.02}
+.btn-play{font-size:1.35rem;padding:18px 44px;border-radius:999px;letter-spacing:.04em;
+  box-shadow:0 10px 34px rgb(201 162 39/.45);animation:playPulse 1.8s ease-in-out infinite}
+@keyframes playPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+.win-box{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;pointer-events:none}
+.win-box span{background:rgb(11 18 32/.82);border:1px solid rgb(201 162 39/.55);
+  border-radius:12px;padding:10px 14px;font-size:1rem;color:var(--paper)}
+.win-box strong{color:var(--gold-bright,#e3bc3a)}
+.how-strip{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;color:var(--paper);font-size:1rem}
+.how-strip b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;
+  background:var(--gold);color:#171106;margin-right:6px}
+.candidate-setup-wrap{margin-top:18px;color:var(--paper-dim);pointer-events:auto}
+.candidate-setup-wrap summary{cursor:pointer;padding:10px 0;font-size:.95rem}
+
+.game-hud{flex-direction:column;align-items:stretch;gap:8px;padding:10px 14px;
+  background:linear-gradient(rgb(8 14 26/.92),rgb(8 14 26/.78));backdrop-filter:blur(6px)}
+.scoreboard{display:flex;align-items:center;gap:14px;max-width:980px;margin:0 auto;width:100%}
+.score-side{display:flex;flex-direction:column;align-items:center;min-width:64px}
+.score-who{font-size:.72rem;font-weight:800;letter-spacing:.14em}
+.score-you .score-who{color:#7ddba3}.score-rival .score-who{color:#ff9a8a}
+.score-side strong{font-family:var(--font-display);font-size:clamp(1.7rem,6vw,2.4rem);line-height:1;
+  font-variant-numeric:tabular-nums}
+.score-you strong{color:#7ddba3}.score-rival strong{color:#ff9a8a}
+.score-mid{flex:1;display:flex;flex-direction:column;gap:6px}
+.tug{position:relative;height:18px;border-radius:999px;background:#b3352b;overflow:hidden;
+  border:1px solid rgb(245 241 232/.35)}
+.tug-fill{height:100%;background:linear-gradient(90deg,#17603c,#2ea36a);border-radius:999px;
+  transition:width .9s cubic-bezier(.2,.9,.25,1)}
+.tug-line{position:absolute;left:50%;top:0;bottom:0;width:3px;background:#f5f1e8}
+.score-goals{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.goal-pill{font-size:.82rem;font-weight:700;background:rgb(245 241 232/.12);
+  border:1px solid rgb(245 241 232/.25);border-radius:999px;padding:3px 11px;color:var(--paper)}
+.goal-pill.is-done{background:#1f7a4d;border-color:#2ea36a;color:#fff}
+.hud-row2{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;max-width:980px;margin:0 auto;width:100%}
+.week-pill,.moves-pill,.money-pill,.score-pill{font-weight:800;font-size:.92rem;border-radius:999px;
+  padding:7px 13px;background:rgb(245 241 232/.12);color:var(--paper);white-space:nowrap}
+.moves-pill{background:var(--gold);color:#171106}
+.moves-pill.is-empty{background:#b3352b;color:#fff}
+.week-dots{display:flex;gap:4px}
+.week-dots i{width:9px;height:9px;border-radius:50%;background:rgb(245 241 232/.25)}
+.week-dots i.done{background:#2ea36a}.week-dots i.now{background:var(--gold);transform:scale(1.35)}
+.game-hud .tool-btn{width:40px;height:40px}
+.game-hud .stat-delta{display:none}
+
+.coach{position:absolute;left:50%;transform:translateX(-50%);
+  top:calc(118px + var(--safe-top,0px));z-index:40;pointer-events:auto;
+  display:flex;align-items:center;gap:12px;width:min(620px,calc(100vw - 24px));
+  background:rgb(11 18 32/.94);border:2px solid var(--gold);border-radius:16px;
+  padding:12px 14px;box-shadow:0 14px 40px rgb(0 0 0/.45)}
+.coach-step{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;
+  background:var(--gold);color:#171106;font-family:var(--font-display);font-weight:800;font-size:1.2rem}
+.coach-text{flex:1;margin:0;font-size:1.02rem;line-height:1.35;color:var(--paper)}
+.coach-btn{flex:none;min-height:48px;padding:10px 16px;border-radius:12px;background:var(--gold);
+  color:#171106;font-weight:800;font-size:.98rem}
+.reward{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);z-index:45;
+  pointer-events:none;text-align:center;background:rgb(11 18 32/.92);
+  border:2px solid #2ea36a;border-radius:20px;padding:20px 30px;max-width:min(560px,92vw);
+  box-shadow:0 20px 60px rgb(0 0 0/.55)}
+.reward strong{display:block;font-family:var(--font-display);font-size:clamp(1.6rem,6vw,2.5rem);
+  color:#7ddba3;line-height:1.1}
+.reward span{display:block;margin-top:8px;font-size:1.05rem;color:var(--paper)}
+.reward.is-pop{animation:rewardPop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes rewardPop{0%{transform:translate(-50%,-50%) scale(.6);opacity:0}
+  100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
+
+.game-dock{gap:10px;padding:12px;align-items:stretch}
+.move-card{flex:1;min-height:92px;border-radius:18px;padding:12px 8px;gap:2px;
+  background:rgb(16 27 48/.96);border:2px solid rgb(245 241 232/.22)}
+.move-card .dock-label{font-size:1.08rem;font-weight:800;line-height:1.15;text-align:center}
+.move-card .dock-effect{font-size:.86rem;color:#7ddba3;font-weight:700;text-align:center;line-height:1.2}
+.move-card .dock-cost{font-size:.8rem;color:var(--paper-dim)}
+.move-card:active{transform:scale(.97)}
+.move-card.is-suggested{border-color:var(--gold);animation:playPulse 1.2s ease-in-out infinite}
+.move-end{background:rgb(42 34 10/.96);border-color:rgb(201 162 39/.6)}
+.move-end.is-ready{background:var(--gold);color:#171106;animation:playPulse 1.1s ease-in-out infinite}
+.move-end.is-ready .dock-effect,.move-end.is-ready .dock-cost{color:#3a2c05}
+.move-card:disabled{opacity:.45;animation:none}
+
+.panel-verdict{font-size:1.08rem;font-weight:700;color:var(--paper);margin-top:4px}
+.county-tag{font-size:.72rem;font-weight:800;letter-spacing:.08em;background:var(--gold);
+  color:#171106;border-radius:999px;padding:3px 9px;vertical-align:middle;white-space:nowrap}
+.versus{display:flex;align-items:center;gap:10px;font-weight:800;margin:6px 0 12px}
+.versus-you{color:#7ddba3}.versus-rival{color:#ff9a8a}
+.versus strong{font-size:1.5rem;font-variant-numeric:tabular-nums}
+.versus-bar{flex:1;height:16px;border-radius:999px;background:#b3352b;overflow:hidden}
+.versus-bar i{display:block;height:100%;background:linear-gradient(90deg,#17603c,#2ea36a);
+  transition:width .8s ease}
+.panel-issues{font-size:1rem;color:var(--paper-dim);line-height:1.45}
+.leaders-details{margin-top:12px;color:var(--paper-dim)}
+.leaders-details summary{cursor:pointer;font-weight:700;color:var(--paper);padding:10px 0;min-height:44px}
+.btn-rally-big{font-size:1.15rem;padding:17px 18px;border-radius:16px;
+  box-shadow:0 10px 30px rgb(201 162 39/.4)}
+.game-how p{font-size:1.05rem;line-height:1.5}
+.end-score{font-size:1.2rem;font-weight:800;color:var(--gold-bright,#e3bc3a)}
+
+@media (max-width:768px){
+  .game-hud{padding:8px 10px}
+  .score-side{min-width:52px}.score-side strong{font-size:1.65rem}
+  .goal-pill{font-size:.74rem;padding:2px 8px}
+  .week-dots{display:none}
+  .money-pill,.score-pill{font-size:.8rem;padding:6px 9px}
+  .week-pill,.moves-pill{font-size:.85rem;padding:6px 10px}
+  .game-hud .tool-btn{width:38px;height:38px}
+  #find-county{display:none}
+  .coach{top:calc(132px + var(--safe-top,0px));padding:10px 12px}
+  .coach-text{font-size:.95rem}.coach-btn{min-height:46px;padding:8px 12px}
+  .game-dock{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px;
+    padding-bottom:calc(10px + var(--safe-bottom,0px))}
+  .move-card{min-height:78px}
+  .move-card .dock-label{font-size:.98rem}
+  .legend{display:none}
+  .reward{top:40%}
+}
+@media (prefers-reduced-motion:reduce){
+  .btn-play,.move-card.is-suggested,.move-end.is-ready,.reward.is-pop{animation:none}
+  .tug-fill,.versus-bar i{transition:none}
+}
+/* layout fixes for taller game HUD/dock */
+.county-panel{top:calc(150px + var(--safe-top,0px))}
+.game-dock{width:min(920px,calc(100vw - 20px))}
+@media (max-width:768px){
+  .coach{top:calc(148px + var(--safe-top,0px))}
+  .county-panel{left:8px;right:8px;bottom:calc(188px + var(--safe-bottom,0px));
+    max-height:44dvh;border-radius:18px;border:1px solid var(--hairline)}
+  .county-panel.is-expanded{max-height:62dvh}
+  .panel-head{padding:12px 16px 8px}.panel-body{padding:8px 16px}
+  .panel-foot{padding:10px 16px 12px}
+}
+.county-label.is-suggested{background:var(--gold);color:#171106;border-radius:999px;
+  padding:3px 10px;font-size:13px;text-shadow:none;animation:playPulse 1.1s ease-in-out infinite}
+.help-btn{font-weight:800;font-size:1.1rem;color:var(--paper)}
+#election-skip{min-height:52px;padding:12px 22px;font-weight:800}

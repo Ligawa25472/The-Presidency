@@ -23,6 +23,7 @@ let started=false, election=false, selected:County|null=null;
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let candidateName='Your campaign', partyColour='#c9a227';
 let prevStats:{funds:number,nat:number,c25:number}|null=null;
+let coachStep=0; let campaignScore=0; let milestoneShown=0; // 0 tap county, 1 rally, 2 second move, 3 end week, 4 free play
 const ICONS:Record<string,string>={
  rally:'<svg class="dock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 21V4m0 1h13l-2.5 3.5L17 12H4"/></svg>',
  coalition:'<svg class="dock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="10" r="2.5"/><path d="M3 20c0-3 2.5-5 5-5s5 2 5 5M14 15.5c2.8-.3 5 1.6 5 4.5"/></svg>',
@@ -288,46 +289,67 @@ function flyHome(){ camGoal={theta:-0.25,phi:0.92,dist:(innerWidth<innerHeight?1
 const app=document.getElementById('app')!;
 app.innerHTML=`
 <div id="labels" aria-hidden="true"></div>
-<header class="hud-top" id="hud" hidden>
-  <div class="hud-brand"><span class="hud-brand-name">The <em>Presidency</em></span><span class="hud-turn num" id="hud-turn">Turn 1 of 10 · to 10 Aug 2027</span></div>
-  <div class="hud-stats">
-    <div class="hud-stat"><span class="hud-stat-label">Funds</span><strong class="hud-stat-value" id="st-funds">KSh 120m</strong><span class="stat-delta" id="d-funds"></span></div>
-    <div class="hud-stat"><span class="hud-stat-label">National</span><strong class="hud-stat-value hud-stat-value--gold" id="st-nat">—</strong><span class="stat-delta" id="d-nat"></span></div>
-    <div class="hud-stat hud-stat--secondary"><span class="hud-stat-label">25% rule</span><strong class="hud-stat-value" id="st-24">— / 24</strong><span class="stat-delta" id="d-24"></span></div>
-    <div class="hud-stat hud-stat--secondary"><span class="hud-stat-label">Actions left</span><strong class="hud-stat-value" id="st-act">2</strong></div>
-    <button class="tool-btn" id="find-county" aria-label="Find a county" title="Find a county ( / )">${ICONS.pin}</button>
-    <button class="tool-btn" id="home" aria-label="Reset map view" title="Reset map view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg></button>
+<header class="hud-top game-hud" id="hud" hidden>
+  <div class="scoreboard" aria-label="Score: you versus rival">
+    <div class="score-side score-you"><span class="score-who">YOU</span><strong id="score-you">40%</strong></div>
+    <div class="score-mid">
+      <div class="tug" role="img" aria-label="National support bar"><div class="tug-fill" id="tug-fill"></div><span class="tug-line"></span></div>
+      <div class="score-goals"><span class="goal-pill" id="goal-nat">Goal: over 50%</span><span class="goal-pill" id="goal-24">24 counties at 25%+</span></div>
+    </div>
+    <div class="score-side score-rival"><span class="score-who">RIVAL</span><strong id="score-rival">60%</strong></div>
+  </div>
+  <div class="hud-row2">
+    <span class="week-pill" id="hud-turn">Week 1 of 10</span>
+    <span class="week-dots" id="week-dots" aria-hidden="true"></span>
+    <span class="moves-pill" id="moves-pill"><strong id="st-act">2</strong> moves left</span>
+    <span class="money-pill" id="st-funds">KSh 120m</span><span class="score-pill" id="score-pill">Score 0</span>
+    <span class="sr-only" id="st-nat"></span><span class="sr-only" id="st-24"></span>
+    <span class="stat-delta" id="d-nat"></span><span class="stat-delta" id="d-24"></span><span class="stat-delta" id="d-funds"></span>
+    <button class="tool-btn help-btn" id="help" aria-label="How to play">?</button><button class="tool-btn" id="find-county" aria-label="Find a county" title="Find a county">${ICONS.pin}</button>
+    <button class="tool-btn" id="home" aria-label="See whole Kenya" title="See whole Kenya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg></button>
     <button class="tool-btn" id="sound" aria-pressed="true" aria-label="Toggle sound" title="Toggle sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4zM16 9c1.2 1.8 1.2 4.2 0 6M18.5 6.5c2.4 3.4 2.4 7.6 0 11"/></svg></button>
   </div>
 </header>
-<div class="legend" id="legend" hidden>
-  <span class="legend-title">Colour &amp; height = your support</span>
-  <span class="legend-bar" aria-hidden="true"></span>
-  <span class="legend-scale"><span>&lt;25%</span><span>25%</span><span>50%+</span></span>
+<div class="coach" id="coach" hidden role="status">
+  <span class="coach-step" id="coach-step">1</span>
+  <p class="coach-text" id="coach-text">Tap a red county — that is where the rival is winning.</p>
+  <button class="coach-btn" id="coach-btn">Show me</button>
 </div>
-<section class="title-screen" id="title">
-  <p class="kicker title-kicker">Kenya · 10 August 2027</p>
-  <h1 class="title-name">The <em>Presidency</em></h1><hr class="title-rule"/>
-  <p class="title-sub">Fifty percent plus one. Twenty-five percent in twenty-four counties. Ten turns to get there.</p>
+<div class="reward" id="reward" hidden aria-live="polite"></div>
+<div class="legend" id="legend" hidden>
+  <span class="legend-title">Green = you are winning · Red = rival is winning</span>
+  <span class="legend-bar" aria-hidden="true"></span>
+  <span class="legend-scale"><span>Rival</span><span>Close</span><span>You</span></span>
+</div>
+<section class="title-screen game-title" id="title">
+  <p class="kicker title-kicker">Kenya · Election Day 10 August 2027</p>
+  <h1 class="title-name">Can you become<br/><em>President?</em></h1>
+  <p class="title-sub">You start behind: <strong>40% vs the rival's 60%</strong>. You have <strong>10 weeks</strong> to win Kenya back, county by county.</p>
+  <div class="win-box">
+    <span><strong>WIN</strong> by getting over 50% of Kenya</span>
+    <span><strong>AND</strong> at least 25% in 24 counties</span>
+  </div>
+  <div class="how-strip" aria-label="How to play in three steps">
+    <span><b>1</b> Tap a red county</span><span><b>2</b> Hold a big rally</span><span><b>3</b> Watch it turn green</span>
+  </div>
+  <div class="title-actions"><button class="btn btn-gold btn-play" id="start">▶&nbsp; PLAY</button><button class="btn btn-ghost" id="how">How to play</button></div>
+  <details class="candidate-setup-wrap"><summary>Use your own campaign name</summary>
   <div class="candidate-setup">
-    <label class="field"><span class="field-label">Candidate / campaign name</span>
-    <input class="field-input" id="candidate-name" maxlength="32" placeholder="Your campaign" autocomplete="off"/></label>
+    <label class="field"><span class="field-label">Campaign name</span>
+    <input class="field-input" id="candidate-name" maxlength="32" placeholder="You" autocomplete="off"/></label>
     <div class="field"><span class="field-label" id="colour-label">Party colour</span>
     <div class="chip-row" role="group" aria-labelledby="colour-label" id="party-colours">
       ${[['#c9a227','Gold'],['#1f7a4d','Green'],['#2563eb','Blue'],['#b3352b','Red']].map(([hex,name],i)=>`<button type="button" class="chip${i===0?' is-selected':''}" data-colour="${hex}" aria-pressed="${i===0}"><span class="colour-dot" style="background:${hex}"></span>${name}</button>`).join('')}
     </div></div>
-  </div>
-  <div class="title-actions"><button class="btn btn-gold" id="start">Start Campaign</button><button class="btn btn-ghost" id="how">How to Play</button></div>
-  <p class="title-meta">47 counties · real governors, senators and woman reps in panels · drag to orbit · tap a county</p>
-  <p class="title-disclaimer">Fictional campaign, no endorsement implied. County support is invented for gameplay; real office-holders are shown for information only.</p>
+  </div></details>
+  <p class="title-disclaimer">A game: support numbers are invented. Real governors, senators and woman reps appear in county panels for information only — no endorsement implied.</p>
 </section>
 <aside class="county-panel" id="panel" aria-hidden="true" aria-labelledby="panel-title"></aside>
-<nav class="dock" id="dock" hidden aria-label="Campaign actions">
-  <button class="dock-btn" data-act="rally" aria-label="Rally in selected county, cost KSh 18 million">${ICONS.rally}<span class="dock-label">Rally</span><span class="dock-cost">KSh 18m</span></button>
-  <button class="dock-btn" data-act="coalition" aria-label="Coalition in selected county region, cost KSh 25 million">${ICONS.coalition}<span class="dock-label">Coalition</span><span class="dock-cost">KSh 25m</span></button>
-  <button class="dock-btn" data-act="media" aria-label="National media, cost KSh 14 million">${ICONS.media}<span class="dock-label">Media</span><span class="dock-cost">KSh 14m</span></button>
-  <span class="dock-sep" aria-hidden="true"></span>
-  <button class="dock-btn dock-btn--primary" data-act="end">${ICONS.end}<span class="dock-label">End Turn</span><span class="dock-cost" id="end-cost">Turn 1 → 2</span></button>
+<nav class="dock game-dock" id="dock" hidden aria-label="Your moves">
+  <button class="dock-btn move-card" data-act="rally">${ICONS.rally}<span class="dock-label" id="rally-label">Hold a rally</span><span class="dock-effect" id="rally-effect">Win one county</span><span class="dock-cost">KSh 18m</span></button>
+  <button class="dock-btn move-card" data-act="coalition">${ICONS.coalition}<span class="dock-label" id="coalition-label">Team up</span><span class="dock-effect" id="coalition-effect">Win a whole region</span><span class="dock-cost">KSh 25m</span></button>
+  <button class="dock-btn move-card" data-act="media">${ICONS.media}<span class="dock-label">Go on TV</span><span class="dock-effect">All Kenya +2%</span><span class="dock-cost">KSh 14m</span></button>
+  <button class="dock-btn dock-btn--primary move-card move-end" data-act="end">${ICONS.end}<span class="dock-label" id="end-label">Finish week</span><span class="dock-effect" id="end-effect">Rival moves too</span><span class="dock-cost" id="end-cost">Week 1 → 2</span></button>
 </nav>
 <div class="results-bar" id="results-bar" hidden>
   <div class="stat"><span class="stat-label" id="results-candidate">National</span><span class="results-total" id="results-total">—</span></div>
@@ -348,24 +370,69 @@ function deltaEl(id:string,now:number,before:number,unit:string,dec=0){
  const el=$(id),d=now-before;
  el.textContent=Math.abs(d)<0.05?'':`${d>0?'+':'−'}${Math.abs(d).toFixed(dec)}${unit}`;
  el.className='stat-delta '+(d>=0?'delta-up':'delta-down'); }
+
+function suggestedCounty():County{
+  return [...counties].sort((a,b)=>
+    ((50-(support.get(b.code)||50))*b.weight)-((50-(support.get(a.code)||50))*a.weight))[0];
+}
+let rewardTimer=0;
+function reward(big:string,small=''){
+  const r=$('reward'); r.innerHTML=`<strong>${big}</strong>${small?`<span>${small}</span>`:''}`;
+  r.hidden=false; r.classList.remove('is-pop'); void r.offsetWidth; r.classList.add('is-pop');
+  clearTimeout(rewardTimer); rewardTimer=setTimeout(()=>{r.hidden=true;},3400) as unknown as number;
+}
+function setCoach(step:number){
+  coachStep=step; const c=$('coach');
+  if(step>=4||election){ c.hidden=true; return; }
+  c.hidden=false;
+  const sug=suggestedCounty();
+  const texts=[
+    `Tap a <b>red county</b> — the rival is winning there. Try <b>${sug.name}</b>.`,
+    selected?`Good pick. Now press the gold <b>“Rally in ${selected.name}”</b> button and watch the crowd turn.`:'Tap a red county first.',
+    `Nice! You have <b>1 move left</b> this week. Rally another county, team up, or go on TV.`,
+    `Moves done. Press <b>Finish week</b> — then watch what the rival does.`,
+  ];
+  $('coach-step').textContent=String(step+1);
+  $('coach-text').innerHTML=texts[step];
+  $('coach-btn').textContent=step===0?`Take me to ${sug.name}`:step===3?'Finish week':'Got it';
+}
 function syncDock(){
+ const sug=selected||suggestedCounty();
+ $('rally-label').textContent=selected?`Rally in ${selected.name}`:'Hold a rally';
+ $('rally-effect').textContent=selected?`About +${expectedRally(selected)}% there`:`Tap ${sug.name} first`;
+ $('coalition-label').textContent=selected?`Team up in ${selected.region}`:'Team up';
+ $('coalition-effect').textContent=selected?'Whole region rises':'Win a whole region';
  document.querySelectorAll<HTMLButtonElement>('#dock button').forEach(b=>{
   const act=b.dataset.act!;
   if(act==='end'){ b.disabled=false;
-   $('end-cost').textContent=game.turn>=10?'Election night':`Turn ${game.turn} → ${game.turn+1}`; return; }
+   b.classList.toggle('is-ready',game.actionsLeft<=0);
+   $('end-label').textContent=game.turn>=10?'ELECTION DAY':'Finish week';
+   $('end-effect').textContent=game.turn>=10?'Count every county':game.actionsLeft>0?`${game.actionsLeft} move${game.actionsLeft>1?'s':''} still left`:'Rival moves too';
+   $('end-cost').textContent=game.turn>=10?'10 Aug 2027':`Week ${game.turn} → ${game.turn+1}`; return; }
   b.disabled=election||game.actionsLeft<=0||game.funds<(BALANCE.costs[act]||0);
-  b.classList.toggle('is-active',act!=='media'&&!!selected); }); }
+  b.classList.toggle('is-active',act!=='media'&&!!selected);
+  b.classList.toggle('is-suggested',coachStep===1&&act==='rally'); }); }
 function renderStats(withDelta=false){
- $('hud-turn').innerHTML=`Turn ${Math.min(game.turn,10)} of 10<span class="hud-date"> · to 10 Aug 2027</span>`;
- $('st-funds').innerHTML=`<span class="hud-cur">KSh </span>${game.funds}m`;
- $('st-nat').textContent=national().toFixed(1)+'%';
- $('st-24').textContent=`${counties25()} / 24`;
+ const nat=national(), c25=counties25();
+ $('hud-turn').textContent=game.turn>=10?'Election week!':`Week ${game.turn} of 10`;
+ $('week-dots').innerHTML=Array.from({length:10},(_,i)=>`<i class="${i<game.turn-1?'done':i===game.turn-1?'now':''}"></i>`).join('');
+ $('st-funds').textContent=`Money KSh ${game.funds}m`;
+ $('st-nat').textContent=nat.toFixed(1)+'%'; $('st-24').textContent=`${c25} / 24`;
  $('st-act').textContent=String(game.actionsLeft);
+ $('score-you').textContent=nat.toFixed(0)+'%';
+ $('score-rival').textContent=(100-nat).toFixed(0)+'%';
+ ($('tug-fill') as HTMLElement).style.width=nat+'%';
+ const weeksLeft=Math.max(1,11-game.turn);
+ $('goal-nat').textContent=nat>50?'✓ Over 50% — hold it!':`Need +${((50.1-nat)/weeksLeft).toFixed(1)}% a week to win`;
+ $('score-pill').textContent=`Score ${campaignScore}`;
+ $('goal-nat').classList.toggle('is-done',nat>50);
+ $('goal-24').textContent=c25>=24?`✓ 24 counties secured (${c25})`:`Counties at 25%+: ${c25}/24`;
+ $('goal-24').classList.toggle('is-done',c25>=24);
+ $('moves-pill').classList.toggle('is-empty',game.actionsLeft<=0);
  if(withDelta&&prevStats){ deltaEl('d-funds',game.funds,prevStats.funds,'m');
-  deltaEl('d-nat',national(),prevStats.nat,'%',1);
-  deltaEl('d-24',counties25(),prevStats.c25,''); }
+  deltaEl('d-nat',nat,prevStats.nat,'%',1); deltaEl('d-24',c25,prevStats.c25,''); }
  prevStats=snapshot(); syncDock(); }
-function selectCounty(c:County,focusPanel=false){ selected=c; counties.forEach(x=>refreshCounty(x.code)); flyTo(c); renderPanel();
+function selectCounty(c:County,focusPanel=false){ selected=c; counties.forEach(x=>refreshCounty(x.code)); flyTo(c); renderPanel(); if(coachStep===0)setCoach(1); syncDock();
  if(focusPanel) document.getElementById('panel-close')?.focus(); }
 function closePanel(returnFocus=false){ selected=null; renderPanel(); counties.forEach(x=>refreshCounty(x.code)); flyHome();
  if(returnFocus) canvas.focus(); }
@@ -375,27 +442,30 @@ function expectedRally(c:County){ const uses=game.rallyUses.get(c.code)||0;
 function renderPanel(){ const p=$('panel');
  if(!selected){p.classList.remove('is-open','is-expanded');p.setAttribute('aria-hidden','true');p.innerHTML='';return;}
  const c=selected,s=support.get(c.code)||50, exp=expectedRally(c);
+ const verdict=s>=50?`You are winning ${c.name}`:s>=40?`${c.name} is close — one rally can flip it`:s>=25?`The rival leads in ${c.name}`:`The rival is strong in ${c.name} — it needs work`;
  p.classList.add('is-open'); p.setAttribute('aria-hidden','false'); p.innerHTML=`
  <button class="panel-grabber-btn" id="panel-grabber" aria-expanded="false" aria-label="Expand county panel"><span class="panel-grabber" aria-hidden="true"></span></button>
  <div class="panel-head"><div class="panel-head-row"><div>
- <p class="kicker">${c.region} · County ${String(c.code).padStart(2,'0')}</p><h2 class="panel-title" id="panel-title">${c.name}</h2>
- <p class="panel-subtitle">${c.mpCount} MPs · ${c.mcaCount.total} MCAs (${c.mcaCount.elected} elected + ${c.mcaCount.nominated} nominated)</p></div>
+ <p class="kicker">${c.region}</p><h2 class="panel-title" id="panel-title">${c.name}</h2>
+ <p class="panel-verdict">${verdict} <span class="county-tag">${s>=50?'SAFE':s>=40?'FLIP IT':s>=25?'AT RISK':'RIVAL STRONGHOLD'}</span></p></div>
  <button class="panel-close" id="panel-close" aria-label="Close county panel">${ICONS.close}</button></div></div>
  <div class="panel-body">
-  <section class="panel-section"><p class="kicker kicker--muted panel-section-title">Support</p>
-   <div class="support-bar" role="img" aria-label="Your support in ${c.name} is ${s.toFixed(0)} percent, rival ${(100-s).toFixed(0)} percent"><div class="support-fill" style="width:${s}%"></div><span class="support-marker"></span></div>
-   <div class="support-legend"><span class="is-you">${esc(candidateName)} <strong>${s.toFixed(0)}%</strong></span><span class="is-rival">Rival <strong>${(100-s).toFixed(0)}%</strong></span></div></section>
-  <section class="panel-section"><p class="kicker kicker--muted panel-section-title">Leaders</p>
+   <div class="versus" role="img" aria-label="You ${s.toFixed(0)} percent, rival ${(100-s).toFixed(0)} percent in ${c.name}">
+     <span class="versus-you">YOU <strong>${s.toFixed(0)}%</strong></span>
+     <span class="versus-bar"><i style="width:${s}%"></i></span>
+     <span class="versus-rival"><strong>${(100-s).toFixed(0)}%</strong> RIVAL</span>
+   </div>
+   <p class="panel-issues">People here care about: <strong>${c.issues.join(' · ')}</strong></p>
+   <details class="leaders-details"><summary>Meet ${c.name}'s leaders</summary>
    <ul class="leader-list">
     <li class="leader-row"><span class="leader-role">Governor</span><span class="leader-name">${c.governor.name} · ${c.governor.party}</span></li>
     <li class="leader-row"><span class="leader-role">Senator</span><span class="leader-name">${c.senator.name} · ${c.senator.party}</span></li>
     <li class="leader-row"><span class="leader-role">Woman Rep</span><span class="leader-name">${c.womanRep.name} · ${c.womanRep.party}</span></li>
-   </ul></section>
-  <section class="panel-section"><p class="kicker kicker--muted panel-section-title">Top issues</p>
-   <div class="chip-row">${c.issues.map(i=>`<span class="chip chip--issue">${i}</span>`).join('')}</div></section>
+    <li class="leader-row"><span class="leader-role">Also</span><span class="leader-name">${c.mpCount} MPs · ${c.mcaCount.total} MCAs</span></li>
+   </ul></details>
  </div>
- <div class="panel-foot"><button class="btn btn-gold btn-block" id="panel-rally" ${election||game.funds<18||game.actionsLeft<=0?'disabled':''}>Hold rally here <span class="btn-cost">· KSh 18m · about +${exp}% in ${c.name}</span></button>
- <p class="panel-foot-note">Cost and expected effect, before you commit.</p></div>`;
+ <div class="panel-foot"><button class="btn btn-gold btn-block btn-rally-big" id="panel-rally" ${election||game.funds<18||game.actionsLeft<=0?'disabled':''}>Rally in ${c.name} → about +${exp}% <span class="btn-cost">KSh 18m</span></button>
+ <p class="panel-foot-note">${game.actionsLeft>0?`${game.actionsLeft} move${game.actionsLeft>1?'s':''} left this week`:'No moves left — finish the week below'}</p></div>`;
  $('panel-close').onclick=()=>closePanel(true);
  $('panel-rally').onclick=()=>doAction('rally');
  const grab=$('panel-grabber');
@@ -424,11 +494,13 @@ function closeModal(){ $('modal').innerHTML=''; $('scrim').classList.remove('is-
  if(modalReturn&&modalReturn.offsetParent!==null)modalReturn.focus(); else canvas.focus();
  modalReturn=null; }
 function showHow(){
- openModal(`<div class="card-head"><p class="kicker">How to play</p><h2 class="card-title">Win Kenya, county by county</h2></div>
- <div class="card-body"><p>Ten turns to <strong>10 August 2027</strong>. Win outright with <strong>over 50% nationally</strong> and <strong>at least 25% in 24 of 47 counties</strong> — otherwise it goes to a runoff.</p>
- <p><strong>Two actions per turn.</strong> Rally (KSh 18m) lifts one county hard. Coalition (KSh 25m) lifts its whole region. Media (KSh 14m) lifts Kenya a little, with fading returns. Tap a county first for Rally and Coalition.</p>
- <p>The rival campaigns back, especially in your weakest counties. Spread beyond your strongholds — the map's colour <em>and</em> height show your support. Arrow keys cycle counties; <strong>/</strong> finds a county by name.</p></div>
- <div class="card-actions"><button class="btn btn-gold" id="how-close">Back</button></div>`,'How to play');
+ openModal(`<div class="card-head"><p class="kicker">How to play</p><h2 class="card-title">Win Kenya in 10 weeks</h2></div>
+ <div class="card-body game-how">
+ <p><b>1. Tap a red county.</b> Red means the rival is winning there. Green means you are.</p>
+ <p><b>2. Make 2 moves each week.</b> Rally wins one county big. Team up lifts a whole region. Go on TV lifts all Kenya a little.</p>
+ <p><b>3. Finish the week.</b> The rival fights back in your weakest counties — and sometimes news breaks and you must choose.</p>
+ <p><b>Win on Election Day</b> with over 50% of Kenya <em>and</em> at least 25% in 24 counties. Miss either one and it goes to a runoff.</p></div>
+ <div class="card-actions"><button class="btn btn-gold" id="how-close">Got it — let's play</button></div>`,'How to play');
  $('how-close').onclick=closeModal; }
 function showSearch(){
  const card=openModal(`<div class="card-head"><p class="kicker">Find a county</p><h2 class="card-title">All 47 counties</h2></div>
@@ -446,13 +518,15 @@ function showSearch(){
  void card; }
 function effectText(opt:{cost:number,national?:number,region?:number,funds?:number}){
  const bits:string[]=[];
- if(opt.national)bits.push(`${opt.national>0?'+':'−'}${Math.abs(opt.national).toFixed(2)}% national`);
- if(opt.region)bits.push(`+${opt.region.toFixed(1)}% weakest region`);
- if(opt.funds)bits.push(`+KSh ${opt.funds}m`);
- if(opt.cost)bits.push(`KSh ${opt.cost}m`);
- return bits.join(' · ')||'No cost'; }
+ if(opt.national&&opt.national>=0.5)bits.push('Big boost across Kenya');
+ else if(opt.national&&opt.national>0)bits.push('Small boost across Kenya');
+ else if(opt.national&&opt.national<0)bits.push('Voters may punish this');
+ if(opt.region)bits.push(opt.region>1?'Your weakest region warms up':'A small lift where you are weak');
+ if(opt.funds)bits.push(`Save KSh ${opt.funds}m`);
+ if(opt.cost)bits.push(`Costs KSh ${opt.cost}m`);
+ return bits.join(' · ')||'Free'; }
 function showEvent(){ const ev=eventForTurn(game.turn);
- openModal(`<div class="card-head"><p class="kicker">Turn ${game.turn} · Campaign event</p><h2 class="card-title">${ev.title}</h2></div>
+ openModal(`<div class="card-head"><p class="kicker">Breaking news · Week ${game.turn}</p><h2 class="card-title">${ev.title}</h2></div>
  <div class="card-body"><p>${ev.body}</p></div>
  <div class="card-actions">
   <button class="card-choice" id="ev-a" ${game.funds>=ev.a.cost?'':'disabled'}><span>${ev.a.label}</span><span class="card-choice-effect delta-up">${effectText(ev.a)}</span></button>
@@ -461,48 +535,89 @@ function showEvent(){ const ev=eventForTurn(game.turn);
  const done=(choice:'a'|'b')=>()=>{ const before=snapshot(); prevStats=before;
    const r=applyEvent(game,counties,choice);
    if(!r.ok){ toast('Not enough funds for that option.'); return; }
-   closeModal(); refreshAll(); renderStats(true); renderPanel(); };
+   closeModal(); refreshAll(); renderStats(true); renderPanel();
+   const dn=national()-before.nat;
+   reward(dn>=0.3?'Good call!':dn<0?'Ouch — that hurt':'Noted by voters',
+     `Kenya is now ${national().toFixed(0)}% for you · ${counties25()}/24 counties secured`);
+   tick(dn>=0?880:320,0.12); };
  $('ev-a').onclick=done('a'); $('ev-b').onclick=done('b'); }
 function doAction(kind:string){
  if(election)return;
  prevStats=snapshot();
  if(kind==='end'){
    if(game.turn>=10){ electionNight(); return; }
+   if(game.actionsLeft>0&&coachStep>=4){
+     openModal(`<div class="card-head"><p class="kicker">Week ${game.turn}</p><h2 class="card-title">You still have ${game.actionsLeft} move${game.actionsLeft>1?'s':''}</h2></div>
+     <div class="card-body"><p>Use ${game.actionsLeft>1?'them':'it'} to win more voters, or finish the week anyway and let the rival move.</p></div>
+     <div class="card-actions"><button class="btn btn-gold" id="use-move">Use my move</button><button class="btn btn-ghost" id="finish-anyway">Finish anyway</button></div>`,'Finish week early?');
+     $('use-move').onclick=closeModal;
+     $('finish-anyway').onclick=()=>{closeModal();coachStep=3;doAction('end');};
+     return; }
+   const beforeNat=national();
+   const beforeSup=new Map(support);
    endTurn(game,counties); refreshAll(); renderStats(true); renderPanel();
-   toast(`Turn ${game.turn} — KSh 22m raised. The rival is pushing in your weakest counties.`);
-   showEvent(); return; }
+   const hits=[...counties].map(c=>({c,d:(support.get(c.code)||50)-(beforeSup.get(c.code)||50)}))
+     .sort((a,b)=>a.d-b.d).slice(0,2);
+   const dn=national()-beforeNat;
+   reward(`Week ${game.turn} — rival fought back`,
+     `${hits.map(h=>`${h.c.name} ${h.d.toFixed(0)}%`).join(' · ')} · You ${national().toFixed(0)}% (${dn>=0?'+':''}${dn.toFixed(1)}) · +KSh 22m raised`);
+   tick(440,0.1); setTimeout(()=>tick(330,0.14),120);
+   if(coachStep===3)setCoach(4);
+   setTimeout(showEvent,900); return; }
+ if((kind==='rally'||kind==='coalition')&&!selected){
+   const sug=suggestedCounty(); selectCounty(sug);
+   toast(`Start with ${sug.name} — press the gold rally button.`); return; }
+ const beforeNat=national();
+ const countyBefore=selected?(support.get(selected.code)||50):0;
  const r=applyAction(game,counties,kind,selected);
  if(!r.ok){
-   toast(r.reason==='actions'?'No actions left — end the turn.'
-     :r.reason==='select-county'?'Tap a county first — this works where you campaign.'
-     :'Not enough funds.');
-   return; }
+   toast(r.reason==='actions'?'No moves left — press Finish week.'
+     :'Not enough money for that move.'); return; }
  refreshAll();
- if(kind==='rally'&&selected) toast(`Rally in ${selected.name}: +${(r.gain||0).toFixed(1)}% there, ${selected.region} warming.`);
- if(kind==='coalition'&&selected) toast(`Coalition deal lifts ${selected.region} (+${(r.gain||0).toFixed(1)}% before saturation).`);
- if(kind==='media') toast(game.mediaUses>3?'Media blitz — returns are fading, counties need you in person.':'National media blitz: support up across Kenya.');
+ const dn=national()-beforeNat;
+ campaignScore+=Math.max(0,Math.round(dn*100))+(kind==='rally'&&selected&&(support.get(selected.code)||50)>=50&&countyBefore<50?250:0);
+ if(kind==='rally'&&selected){
+   const now=support.get(selected.code)||50;
+   reward(now>=50&&countyBefore<50?`${selected.name} FLIPS TO YOU!`:`${selected.name} +${(now-countyBefore).toFixed(0)}%`,
+     `You ${now.toFixed(0)}% vs Rival ${(100-now).toFixed(0)}% there · Kenya ${national().toFixed(0)}%`);
+   if(now>=50&&countyBefore<50&&!reducedMotion){confetti.visible=true;setTimeout(()=>confetti.visible=false,1800);}
+ }
+ if(kind==='coalition'&&selected)
+   reward(`${selected.region} is warming up`,`Whole region +${(r.gain||0).toFixed(0)}% · Kenya ${national().toFixed(0)}% (${dn>=0?'+':''}${dn.toFixed(1)})`);
+ if(kind==='media')
+   reward(game.mediaUses>3?'TV again — smaller bounce':'Kenya saw you on TV',`National +${dn.toFixed(1)}% · You ${national().toFixed(0)}% vs Rival ${(100-national()).toFixed(0)}%`);
  tick(kind==='media'?980:kind==='coalition'?660:520,0.07);
+ setTimeout(()=>tick(880,0.09),110);
  renderStats(true); renderPanel();
+ const natNow=national();
+ const ms=natNow>50?3:natNow>=48?2:natNow>=45?1:0;
+ if(ms>milestoneShown){milestoneShown=ms;
+   setTimeout(()=>reward(ms===3?'YOU LEAD KENYA!':ms===2?'Too close to call!':'Within striking distance!',
+     ms===3?'Now defend it — the rival will come hard.':'The rival can feel you coming.'),3600);}
+ if(game.actionsLeft<=0)setCoach(3);
+ else if(coachStep<2)setCoach(2);
 }
 document.querySelectorAll('#dock button').forEach(b=>b.addEventListener('click',()=>doAction((b as HTMLElement).dataset.act!)));
-$('how').onclick=showHow;
+$('how').onclick=showHow; $('help').onclick=showHow;
 $('find-county').onclick=showSearch;
 $('home').onclick=()=>{closePanel();};
 document.querySelectorAll<HTMLButtonElement>('#party-colours .chip').forEach(chip=>{
  chip.onclick=()=>{ partyColour=chip.dataset.colour!;
   document.querySelectorAll('#party-colours .chip').forEach(c=>{c.classList.toggle('is-selected',c===chip);c.setAttribute('aria-pressed',String(c===chip));}); }; });
-$('start').onclick=()=>{ candidateName=($('candidate-name') as HTMLInputElement).value.trim()||'Your campaign';
+$('coach-btn').onclick=()=>{ if(coachStep===0)selectCounty(suggestedCounty());
+ else if(coachStep===3)doAction('end'); else setCoach(4); };
+$('start').onclick=()=>{ candidateName=($('candidate-name') as HTMLInputElement).value.trim()||'You';
  started=true; $('title').classList.add('is-hidden'); $('hud').hidden=false; $('dock').hidden=false; $('legend').hidden=false;
  document.documentElement.style.setProperty('--party',partyColour);
- ensureAudio(); fanfare(); prevStats=null; renderStats();
- toast('Tap any county to meet its leaders. Two actions per turn — spread beyond your strongholds.');
- canvas.focus(); showEvent(); };
+ ensureAudio(); fanfare(); prevStats=null; renderStats(); setCoach(0);
+ reward('Week 1 — you are behind 40% to 60%','Win back red counties. 2 moves this week.');
+ canvas.focus(); };
 $('sound').onclick=()=>{ muted=!muted; try{localStorage.setItem('presidency-muted',muted?'1':'0');}catch{}
  syncSoundBtn(); if(!muted){ ensureAudio(); tick(760,0.06); } };
 let skipElection=false, electionAdvance:(()=>void)|null=null;
 $('election-skip').onclick=()=>{ if(reducedMotion&&electionAdvance){electionAdvance();return;} skipElection=true; electionAdvance?.(); };
 async function electionNight(){
- election=true; skipElection=false;
+ election=true; skipElection=false; $('coach').hidden=true; $('reward').hidden=true;
  $('dock').hidden=true; $('legend').hidden=true; selected=null; renderPanel();
  $('ticker').hidden=false; $('results-bar').hidden=false;
  $('app').classList.add('is-broadcast'); $('hud').hidden=true;
@@ -542,7 +657,7 @@ async function electionNight(){
  end.innerHTML=`
   <p class="kicker title-kicker">Election night · 10 August 2027 · Final</p>
   <h2 class="title-name">${win?'President-elect':'Round Two'}</h2><hr class="title-rule"/>
-  <p class="end-total">${nat.toFixed(1)}%</p>
+  <p class="end-total">${nat.toFixed(1)}%</p><p class="end-score">Campaign score ${campaignScore} · Grade ${win?'S':nat>=48?'A':nat>=45?'B':'C'}</p>
   <ul class="end-tests">
    <li>${nat>50?'✓':'✗'} Over 50% nationally${missedNat?` — missed by ${missedNat} points`:''}</li>
    <li>${rule?'✓':'✗'} At least 25% in 24 counties — ${c25} of 47${rule?'':`, missed by ${24-c25} ${24-c25===1?'county':'counties'}`}</li>
@@ -551,9 +666,9 @@ async function electionNight(){
     :nat>50?'You won the popular vote but not the constitutional county spread. The runoff will be fought county by county.'
     :'No outright winner. The top two go to a runoff within 30 days.'}</p>
   <div class="title-actions">
-   <button class="btn btn-gold" id="end-share">Share result</button>
+   <button class="btn btn-gold btn-play" id="end-again">${win?'Play again':'Try again — win Round Two'}</button>
+   <button class="btn btn-ghost" id="end-share">Share result</button>
    <button class="btn btn-ghost" id="end-results">See county results</button>
-   <button class="btn btn-ghost" id="end-again">Play again</button>
   </div>`;
  $('end-again').onclick=()=>location.reload();
  $('end-share').onclick=async()=>{ const text=`The Presidency — ${candidateName}: ${nat.toFixed(1)}% nationally, 25%+ in ${c25}/47 counties. ${win?'President-elect!':'Runoff.'}`;
@@ -561,7 +676,7 @@ async function electionNight(){
      else{await navigator.clipboard.writeText(text); toast('Result copied — paste it anywhere.');} }
    catch{ toast('Sharing was cancelled.'); } };
  $('end-results').onclick=()=>{ end.hidden=true; showSearch(); };
- ($('end-share') as HTMLButtonElement).focus();
+ ($('end-again') as HTMLButtonElement).focus();
  toast(win?'President-elect — both constitutional tests passed.':'Runoff — see exactly which test was missed.');
 }
 
@@ -606,6 +721,7 @@ function updateLabels(){
     el.style.display='block';
     el.style.transform=`translate(-50%,-100%) translate(${((labelVec.x*.5+.5)*w).toFixed(1)}px,${((-labelVec.y*.5+.5)*h).toFixed(1)}px)`;
     el.classList.toggle('is-selected',isSel);
+    el.classList.toggle('is-suggested',coachStep===0&&started&&c.code===suggestedCounty().code);
   }
 }
 
