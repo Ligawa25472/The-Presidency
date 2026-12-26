@@ -4,6 +4,7 @@ import './style.css';
 import './ui/actions.css';
 import { CampaignActors } from './three/actors';
 import { playRally, playDebate, playMarket, playHandshake } from './ui/actions';
+import { mountPresident, hasPresidentSave } from './ui/president';
 import { missionsForWeek, UPGRADES, comboMultiplier, dayPhaseForWeek, weatherForWeek, gradeFor } from './game/v2meta';
 import countiesData from './data/counties.json';
 import { seeded, clamp, createGame, national as nationalOf, counties25 as counties25Of,
@@ -206,12 +207,122 @@ const beacon=new THREE.Group();
  beacon.position.set(nbo.x,0,-nbo.y);
 }
 scene.add(beacon);
+// ===== President Simulator 3D sets: State House + Parliament =====
+function landmark(kind:'statehouse'|'parliament',at:THREE.Vector3){
+ const g=new THREE.Group(); const M=(c:number)=>new THREE.MeshStandardMaterial({color:c,roughness:.75,flatShading:true});
+ const add=(geo:THREE.BufferGeometry,c:number,x:number,y:number,z:number)=>{
+  const m=new THREE.Mesh(geo,M(c));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;g.add(m);return m;};
+ add(new THREE.CylinderGeometry(3.4,3.7,.22,24),0x2e6b3e,0,.1,0); // lawn
+ if(kind==='statehouse'){
+  add(new THREE.BoxGeometry(4.6,1.5,2.2),0xf2e8cf,0,.95,0);
+  add(new THREE.ConeGeometry(3.1,1.1,4),0x8a4a3a,0,2.25,0).rotation.y=Math.PI/4;
+  for(let i=0;i<6;i++)add(new THREE.CylinderGeometry(.13,.13,1.5,8),0xffffff,-1.9+i*.76,.95,1.25);
+  add(new THREE.BoxGeometry(4.8,.24,2.9),0xc9a227,0,1.78,.25);
+  add(new THREE.BoxGeometry(.8,1.15,.1),0x3a2a18,0,.78,1.16);
+  for(const sd of[-1,1])add(new THREE.BoxGeometry(1.5,1,1.7),0xe8dcc2,sd*3,.7,-.2);
+ } else {
+  add(new THREE.BoxGeometry(5,1.35,2.1),0xd9c9a3,0,.88,0);
+  add(new THREE.BoxGeometry(1.15,3.4,1.15),0xcbb489,0,2.3,0);       // clock tower
+  add(new THREE.ConeGeometry(1,1.25,4),0x2e6b3e,0,4.6,0).rotation.y=Math.PI/4;
+  add(new THREE.CylinderGeometry(.34,.34,.08,20),0xffffff,0,3.45,.6).rotation.x=Math.PI/2;
+  for(let i=0;i<7;i++)add(new THREE.BoxGeometry(.42,.72,.08),0x22384f,-2.1+i*.7,.95,1.08);
+  add(new THREE.BoxGeometry(5.2,.22,2.5),0x8a4a3a,0,1.66,0);
+ }
+ add(new THREE.CylinderGeometry(.035,.035,2.6,6),0x8a8a90,0,3.1,1.7);
+ const flagCols=[0x1a1a1e,0xffffff,0xb3352b,0x1f7a4d];
+ flagCols.forEach((c,i)=>add(new THREE.BoxGeometry(.95,.17,.03),c,.5,4.18-i*.18,1.7));
+ g.position.copy(at); scene.add(g); return g;
+}
+const stateHousePos=new THREE.Vector3(nbo.x-8,1.56,-nbo.y+6.5);
+const parliamentPos=new THREE.Vector3(nbo.x+8,1.56,-nbo.y+6.5);
+landmark('statehouse',stateHousePos); landmark('parliament',parliamentPos);
+let governing=false, governingScene:'statehouse'|'parliament'|'county'='statehouse';
 // ===== v2: living actors — candidate, rival, buses, crowd, stage =====
 const actors=new CampaignActors(scene);
 const worldPos=(c:County,y=1.7)=>{const q=proj(c.centroid.lon,c.centroid.lat);return new THREE.Vector3(q.x,y,-q.y);};
 actors.placePlayer(worldPos(byCode.get(30)||counties[0])); // Nairobi area start
 actors.placeRival(worldPos(counties.reduce((a,b)=>(support.get(a.code)||50)<(support.get(b.code)||50)?a:b)));
 actors.showRally(worldPos(byCode.get(30)||counties[0]),0xc9a227,140);
+// ===== driving world: road network, towns, arrival ring =====
+const roadEdges:{a:County,b:County,pts:THREE.Vector2[]}[]=[];
+{
+ const seen=new Set<string>();
+ const addEdge=(a:County,b:County)=>{ const k=[a.code,b.code].sort().join('-');
+  if(seen.has(k)||a.code===b.code)return; seen.add(k);
+  const pa=proj(a.centroid.lon,a.centroid.lat), pb=proj(b.centroid.lon,b.centroid.lat);
+  const A=new THREE.Vector2(pa.x,-pa.y), B=new THREE.Vector2(pb.x,-pb.y);
+  const mid=A.clone().add(B).multiplyScalar(.5);
+  const perp=new THREE.Vector2(-(B.y-A.y),B.x-A.x).normalize()
+    .multiplyScalar((seeded(a.code*31+b.code)-.5)*Math.min(3,A.distanceTo(B)*.22));
+  const ctrl=mid.add(perp), pts:THREE.Vector2[]=[];
+  for(let i=0;i<=14;i++){const t=i/14;
+   pts.push(new THREE.Vector2(
+    (1-t)*(1-t)*A.x+2*(1-t)*t*ctrl.x+t*t*B.x,
+    (1-t)*(1-t)*A.y+2*(1-t)*t*ctrl.y+t*t*B.y));}
+  roadEdges.push({a,b,pts}); };
+ for(const c of counties){
+  const near=[...counties].filter(x=>x.code!==c.code)
+   .sort((x,y)=>Math.hypot(x.centroid.lon-c.centroid.lon,x.centroid.lat-c.centroid.lat)
+                -Math.hypot(y.centroid.lon-c.centroid.lon,y.centroid.lat-c.centroid.lat));
+  addEdge(c,near[0]); addEdge(c,near[1]);
+ }
+ const nairobi=byCode.get(30)!;
+ for(const name of ['Mombasa','Kisumu','Nakuru','Uasin Gishu','Kakamega','Meru','Garissa','Turkana','Narok','Kilifi']){
+  const c=counties.find(x=>x.name===name); if(c)addEdge(nairobi,c); }
+ // asphalt ribbons + edge lines + centre dashes, one vertex-coloured mesh
+ const pos:number[]=[],col:number[]=[];
+ const quad=(p1:THREE.Vector2,p2:THREE.Vector2,p3:THREE.Vector2,p4:THREE.Vector2,y:number,hex:number)=>{
+  const c=new THREE.Color(hex);
+  for(const q of [p1,p2,p3,p1,p3,p4]){pos.push(q.x,y,q.y);col.push(c.r,c.g,c.b);} };
+ for(const e of roadEdges){
+  for(let i=0;i<e.pts.length-1;i++){
+   const A=e.pts[i],B=e.pts[i+1];
+   const d=B.clone().sub(A).normalize(), n=new THREE.Vector2(-d.y,d.x);
+   const w=.34;
+   quad(A.clone().addScaledVector(n,w),A.clone().addScaledVector(n,-w),
+        B.clone().addScaledVector(n,-w),B.clone().addScaledVector(n,w),1.56,0x2e3138);
+   for(const sd of [-1,1]){ const o=sd*(w-.045);
+    quad(A.clone().addScaledVector(n,o+.035),A.clone().addScaledVector(n,o-.035),
+         B.clone().addScaledVector(n,o-.035),B.clone().addScaledVector(n,o+.035),1.575,0xf5f1e8); }
+   if(i%2===0) quad(A.clone().addScaledVector(n,.045),A.clone().addScaledVector(n,-.045),
+        A.clone().lerp(B,.55).addScaledVector(n,-.045),A.clone().lerp(B,.55).addScaledVector(n,.045),1.58,0xffd94d);
+  } }
+ const g=new THREE.BufferGeometry();
+ g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+ g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+ g.computeVertexNormals();
+ const roadsMesh=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.92}));
+ roadsMesh.receiveShadow=true; scene.add(roadsMesh);
+ // towns: little building clusters at every county centroid, one mesh
+ const tp:number[]=[],tc:number[]=[];
+ const boxAt=(cx:number,cy:number,cz:number,w:number,h:number,d:number,hex:number)=>{
+  const c=new THREE.Color(hex),x0=cx-w/2,x1=cx+w/2,y0=cy,y1=cy+h,z0=cz-d/2,z1=cz+d/2;
+  const faces:[number[],number[],number[],number[]][]=[
+   [[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],[[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],
+   [[x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0]],[[x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1]],
+   [[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0]]];
+  for(const f of faces)for(const q of [f[0],f[1],f[2],f[0],f[2],f[3]]){tp.push(...q);tc.push(c.r,c.g,c.b);} };
+ const roofCols=[0xb3562f,0x8a4a3a,0x3f6fb5,0x7a7f87,0xc9a227];
+ for(const c of counties){ const w=worldPos(c,1.56);
+  const nB=4+Math.floor(seeded(c.code*7)*4);
+  for(let i=0;i<nB;i++){ const a=seeded(c.code*13+i)*6.28, r=.7+seeded(c.code+i*3)*1.1;
+   const bx=w.x+Math.cos(a)*r, bz=w.z+Math.sin(a)*r, h=.35+seeded(c.code+i)*.75;
+   boxAt(bx,1.56,bz,.34,h,.34,0xe8dcc2);
+   boxAt(bx,1.56+h,bz,.42,.1,.42,roofCols[(c.code+i)%roofCols.length]); } }
+ const tg=new THREE.BufferGeometry();
+ tg.setAttribute('position',new THREE.Float32BufferAttribute(tp,3));
+ tg.setAttribute('color',new THREE.Float32BufferAttribute(tc,3));
+ tg.computeVertexNormals();
+ const towns=new THREE.Mesh(tg,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9,flatShading:true}));
+ towns.castShadow=true; scene.add(towns);
+}
+const arrivalRing=new THREE.Mesh(new THREE.TorusGeometry(2.6,.12,8,40),
+ new THREE.MeshBasicMaterial({color:0xffd94d,transparent:true,opacity:.95,toneMapped:false}));
+arrivalRing.rotation.x=Math.PI/2; arrivalRing.visible=false; scene.add(arrivalRing);
+const arrivalBeam=new THREE.Mesh(new THREE.CylinderGeometry(.5,.9,9,16,1,true),
+ new THREE.MeshBasicMaterial({color:0xffd94d,transparent:true,opacity:.16,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+arrivalBeam.visible=false; scene.add(arrivalBeam);
+
 // rain particles (weather weeks)
 const rain=(()=>{const n=1400,pos=new Float32Array(n*3);
  for(let i=0;i<n;i++){pos[i*3]=(Math.random()-.5)*90;pos[i*3+1]=Math.random()*30;pos[i*3+2]=(Math.random()-.5)*80;}
@@ -263,13 +374,16 @@ canvas.addEventListener('pointermove',e=>{
    if(pinchDist) dist=clamp(dist*pinchDist/Math.max(d,1),34,130); pinchDist=d; moved=99; camGoal=null; return; }
  if(!dragging){ hover(e); return; }
  const dx=e.clientX-px,dy=e.clientY-py; px=e.clientX;py=e.clientY; moved+=Math.abs(dx)+Math.abs(dy);
- theta=clamp(theta-dx*0.005,-0.95,0.55); phi=clamp(phi-dy*0.004,0.5,1.18); camGoal=null; });
+ if(started&&!election){ drive.orbit=clamp(drive.orbit-dx*0.006,-2.6,2.6);
+   drive.orbitPitch=clamp(drive.orbitPitch+dy*0.01,-1.5,3.2); }
+ else { theta=clamp(theta-dx*0.005,-0.95,0.55); phi=clamp(phi-dy*0.004,0.5,1.18); }
+ camGoal=null; });
 function endPointer(e:PointerEvent){ const wasPinch=pointers.size>1; pointers.delete(e.pointerId);
  if(pointers.size<2)pinchDist=0;
  if(pointers.size===0){dragging=false; if(!wasPinch&&moved<7) pick(e);} }
 canvas.addEventListener('pointerup',endPointer);
 canvas.addEventListener('pointercancel',endPointer);
-canvas.addEventListener('wheel',e=>{e.preventDefault(); dist=clamp(dist*Math.exp(e.deltaY*0.001),34,130); camGoal=null;},{passive:false});
+canvas.addEventListener('wheel',e=>{e.preventDefault(); if(started&&!election)drive.camDist=clamp(drive.camDist*Math.exp(e.deltaY*0.001),6.5,18); else dist=clamp(dist*Math.exp(e.deltaY*0.001),34,130); camGoal=null;},{passive:false});
 canvas.addEventListener('dblclick',e=>{e.preventDefault(); dist=clamp(dist*.72,34,130);});
 const ray=new THREE.Raycaster();
 function countyAt(e:PointerEvent):County|null{ const r=canvas.getBoundingClientRect();
@@ -293,13 +407,13 @@ function hover(e:PointerEvent){ if(!started||election||e.pointerType!=='mouse')r
   if(old)refreshCounty(old); if(code)refreshCounty(code);
   canvas.style.cursor=code?'pointer':'grab'; } }
 function pick(e:PointerEvent){ if(!started||election)return; const c=countyAt(e); if(c)selectCounty(c); }
-function flyTo(c:County){ const p=proj(c.centroid.lon,c.centroid.lat);
+function flyTo(c:County){ if(started&&!election)return; const p=proj(c.centroid.lon,c.centroid.lat);
  // Offset so the county sits clear of the panel (desktop) / sheet (mobile).
  const mobile=innerWidth<=768;
  camGoal={theta:theta,phi:0.78,dist:mobile?58:46,
   target:new THREE.Vector3(p.x+(mobile?0:7),0,-p.y+(mobile?9:0))};
  if(reducedMotion){theta=camGoal.theta;phi=camGoal.phi;dist=camGoal.dist;target.copy(camGoal.target);camGoal=null;} }
-function flyHome(){ camGoal={theta:-0.25,phi:0.92,dist:(innerWidth<innerHeight?112:74),target:new THREE.Vector3(0,0,2)};
+function flyHome(){ if(started&&!election){drive.camMode=1;toast('Top camera — press C for chase view.');return;} camGoal={theta:-0.25,phi:0.92,dist:(innerWidth<innerHeight?112:74),target:new THREE.Vector3(0,0,2)};
  if(reducedMotion){theta=camGoal.theta;phi=camGoal.phi;dist=camGoal.dist;target.copy(camGoal.target);camGoal=null;} }
 
 // ---------- UI ----------
@@ -345,15 +459,28 @@ app.innerHTML=`
   <div class="v2-versus"><span class="v2-you">YOU 40%</span><span class="v2-vs">VS</span><span class="v2-rival">RIVAL 60%</span></div>
   <p class="v2-mission-line">10 weeks · 47 counties · Get over 50% + 25% in 24 counties</p>
   <div class="title-actions"><button class="btn btn-gold btn-play v2-play" id="start">▶ PLAY</button>
-  <button class="btn v2-how" id="how">HOW TO PLAY</button></div>
-  <p class="v2-controls-hint">🕹 Drive with the joystick · Tap counties · Big buttons = big moves</p>
+  <button class="btn v2-how" id="how">HOW TO PLAY</button>
+  <button class="btn v2-how" id="president-btn">🏛️ PRESIDENT SIMULATOR</button></div>
+  <p class="v2-controls-hint">🏎 W A S D to drive · Space handbrake · Shift boost · C camera · Drive into a county to rally</p>
   <input id="candidate-name" type="hidden" value="You"/>
   <div id="party-colours" hidden></div>
-  <p class="title-disclaimer">Game support numbers are invented. Real leaders appear for info only.</p>
+  <p class="title-disclaimer">Game support & governing numbers are invented — no real candidate is endorsed. Real leaders appear for info only.</p>
 </section>
 <div class="mission-banner" id="mission" hidden></div>
-<div class="joystick" id="joystick" hidden aria-label="Drive your campaign bus"><div class="joy-knob" id="joy-knob"></div></div>
+<div class="joystick" id="joystick" hidden aria-label="Steer your campaign bus"><div class="joy-knob" id="joy-knob"></div></div>
+<div class="drive-hud" id="drive-hud" hidden>
+  <canvas id="minimap" width="150" height="150" aria-label="Minimap"></canvas>
+  <div class="nav-arrow-wrap"><div class="nav-arrow" id="nav-arrow">➤</div><span id="nav-dist">—</span></div>
+  <div class="speedo"><strong id="speed-kmh">0</strong><span>km/h</span><em id="gear">N</em>
+    <div class="boost-bar"><i id="boost-fill"></i></div></div>
+  <div class="pedals">
+    <button class="pedal pedal-brake" id="pedal-brake" aria-label="Brake / reverse">BRAKE</button>
+    <button class="pedal pedal-gas" id="pedal-gas" aria-label="Accelerate">GAS</button>
+  </div>
+  <p class="drive-keys">W drive · S brake · A/D steer · Space handbrake · Shift boost · C camera</p>
+</div>
 <div class="action-stage" id="action-stage"></div>
+<section class="president-ui" id="president-ui" hidden aria-label="President Simulator"></section>
 <aside class="county-panel" id="panel" aria-hidden="true" aria-labelledby="panel-title"></aside>
 <nav class="dock game-dock" id="dock" hidden aria-label="Your moves">
   <button class="dock-btn move-card" data-act="rally">${ICONS.rally}<span class="dock-label" id="rally-label">Hold a rally</span><span class="dock-effect" id="rally-effect">Win one county</span><span class="dock-cost">KSh 18m</span></button>
@@ -398,14 +525,14 @@ function setCoach(step:number){
   c.hidden=false;
   const sug=suggestedCounty();
   const texts=[
-    `Tap a <b>red county</b> — the rival is winning there. Try <b>${sug.name}</b>.`,
-    selected?`Good pick. Now press the gold <b>“Rally in ${selected.name}”</b> button and watch the crowd turn.`:'Tap a red county first.',
+    `<b>Drive your bus</b> (W A S D) to a <b>red county</b>. Follow the gold arrow to <b>${sug.name}</b>, drive into the ring!`,
+    selected?(isArrived(selected)?`You are in <b>${selected.name}</b> — press the gold <b>Rally</b> button and play the crowd!`:`Drive into the gold ring in <b>${selected.name}</b> to unlock the rally. W = go!`):'Tap a red county first.',
     `Nice! You have <b>1 move left</b> this week. Rally another county, team up, or go on TV.`,
     `Moves done. Press <b>Finish week</b> — then watch what the rival does.`,
   ];
   $('coach-step').textContent=String(step+1);
   $('coach-text').innerHTML=texts[step];
-  $('coach-btn').textContent=step===0?`Take me to ${sug.name}`:step===3?'Finish week':'Got it';
+  $('coach-btn').textContent=step===0?`Target: ${sug.name}`:step===3?'Finish week':'Got it';
 }
 function syncDock(){
  const sug=selected||suggestedCounty();
@@ -430,8 +557,8 @@ function renderStats(withDelta=false){
  $('st-funds').textContent=`Money KSh ${game.funds}m`;
  $('st-nat').textContent=nat.toFixed(1)+'%'; $('st-24').textContent=`${c25} / 24`;
  $('st-act').textContent=String(game.actionsLeft);
- $('score-you').textContent=nat.toFixed(0)+'%';
- $('score-rival').textContent=(100-nat).toFixed(0)+'%';
+ $('score-you').textContent=nat.toFixed(1)+'%';
+ $('score-rival').textContent=(100-nat).toFixed(1)+'%';
  ($('tug-fill') as HTMLElement).style.width=nat+'%';
  const weeksLeft=Math.max(1,11-game.turn);
  $('goal-nat').textContent=nat>50?'✓ Over 50% — hold it!':`Need +${((50.1-nat)/weeksLeft).toFixed(1)}% a week to win`;
@@ -443,7 +570,7 @@ function renderStats(withDelta=false){
  if(withDelta&&prevStats){ deltaEl('d-funds',game.funds,prevStats.funds,'m');
   deltaEl('d-nat',nat,prevStats.nat,'%',1); deltaEl('d-24',c25,prevStats.c25,''); }
  prevStats=snapshot(); syncDock(); }
-function selectCounty(c:County,focusPanel=false){ selected=c; counties.forEach(x=>refreshCounty(x.code)); flyTo(c); renderPanel(); if(coachStep===0)setCoach(1); syncDock();
+function selectCounty(c:County,focusPanel=false){ selected=c; if(governing)presidentUI?.refresh(); counties.forEach(x=>refreshCounty(x.code)); flyTo(c); renderPanel(); if(coachStep===0)setCoach(1); syncDock();
  if(focusPanel) document.getElementById('panel-close')?.focus(); }
 function closePanel(returnFocus=false){ selected=null; renderPanel(); counties.forEach(x=>refreshCounty(x.code)); flyHome();
  if(returnFocus) canvas.focus(); }
@@ -476,7 +603,7 @@ function renderPanel(){ const p=$('panel');
    </ul></details>
  </div>
  <div class="panel-foot"><button class="btn btn-gold btn-block btn-rally-big" id="panel-rally" ${election||game.funds<18||game.actionsLeft<=0?'disabled':''}>Rally in ${c.name} → about +${exp}% <span class="btn-cost">KSh 18m</span></button>
- <p class="panel-foot-note">${game.actionsLeft>0?`${game.actionsLeft} move${game.actionsLeft>1?'s':''} left this week`:'No moves left — finish the week below'}</p></div>`;
+ <p class="panel-foot-note">${isArrived(c)?'🚌 You are here — rally unlocked!':`🚌 Drive here to unlock: ${Math.round(distToCounty(c)*11)} km — follow the gold arrow`} · ${game.actionsLeft>0?`${game.actionsLeft} move${game.actionsLeft>1?'s':''} left this week`:'No moves left — finish the week below'}</p></div>`;
  $('panel-close').onclick=()=>closePanel(true);
  $('panel-rally').onclick=()=>doAction('rally');
  const grab=$('panel-grabber');
@@ -558,6 +685,7 @@ function applyWeekMood(){
   const ph=dayPhaseForWeek(game.turn); sun.color.set(ph.sunColor); sun.intensity=ph.sunIntensity;
   nightTarget=ph.skyNight*0.7;
   const w=weatherForWeek(game.turn); rain.visible=(w==='rain');
+  actors.setHeadlights(ph.skyNight>0.25||w==='rain');
   scene.fog && ((scene.fog as THREE.Fog).near=w==='cloud'?55:90);
   const m=missionsForWeek(game.turn)[0];
   const el=$('mission'); el.hidden=!started||election;
@@ -606,11 +734,11 @@ async function doAction(kind:string){
    // Rival visibly campaigns: bus drives to your weakest county, rally scene.
    const weakest=[...counties].sort((a,b)=>(support.get(a.code)||50)-(support.get(b.code)||50))[0];
    reward('RIVAL IS CAMPAIGNING!',`Their bus is heading to ${weakest.name}…`);
-   flyTo(weakest);
+   busyFocus.copy(worldPos(weakest));
    await actors.travelRival(worldPos(weakest),reducedMotion?60:1700);
    actors.showRally(worldPos(weakest),0xb3352b,110);
    tick(300,0.2); await new Promise(r=>setTimeout(r,reducedMotion?60:1100));
-   actors.hideRally();
+   actors.hideRally(); actors.setPlayerDrive(drive.pos,drive.yaw,0,0,0);
    endTurn(game,counties); combo=0;
    game.funds+=upgradeLevels.team*4;
    refreshAll(); renderStats(true); renderPanel(); applyWeekMood();
@@ -629,14 +757,18 @@ async function doAction(kind:string){
  const cost=kind==='market'?8:(BALANCE.costs[logicKind]||0);
  if(game.actionsLeft<=0){toast('No moves left — press Finish week.');return;}
  if(game.funds<cost){toast('Not enough money for that move.');return;}
+ const target0=selected||suggestedCounty();
+ if(kind!=='media'&&!isArrived(target0)){
+   if(!selected)selectCounty(target0);
+   reward(`Drive to ${target0.name} first!`,
+     `${Math.round(distToCounty(target0)*11)} km away — W to drive, follow the gold arrow into the ring.`);
+   tick(320,0.12); return; }
  busy=true;
- const target=selected||suggestedCounty();
+ const target=target0;
  const beforeNat=national(); const countyBefore=support.get(target.code)||50;
- // 1) DRIVE there, camera follows
- flyTo(target);
- await actors.travelPlayer(worldPos(target),reducedMotion?60:1500);
- // 2) PLAY the action scene
- actors.showRally(worldPos(target),parseInt(partyColour.slice(1),16),kind==='rally'?180:90);
+ // 1) You DROVE here yourself — park and raise the scene where the bus is
+ busyFocus.copy(kind==='media'?drive.pos:worldPos(target));
+ actors.showRally(kind==='media'?drive.pos.clone():worldPos(target),parseInt(partyColour.slice(1),16),kind==='rally'?180:90);
  const stage=$('action-stage');
  let result={score:0.6,label:'Done'};
  try{
@@ -645,7 +777,7 @@ async function doAction(kind:string){
    else if(kind==='market') result=await playMarket(stage,target.name);
    else if(kind==='coalition') result=await playHandshake(stage,target.region);
  }catch{ result={score:0.5,label:'Done'}; }
- actors.hideRally();
+ actors.hideRally(); actors.setPlayerDrive(drive.pos,drive.yaw,0,0,0);
  // 3) Votes move — skill matters
  if(kind==='market'){ game.funds-=8; game.actionsLeft-=1;
    const gain=(4+result.score*8)*(1+upgradeLevels.team*0.15);
@@ -692,17 +824,41 @@ document.querySelectorAll<HTMLButtonElement>('#party-colours .chip').forEach(chi
 $('coach-btn').onclick=()=>{ if(coachStep===0)selectCounty(suggestedCounty());
  else if(coachStep===3)doAction('end'); else setCoach(4); };
 $('start').onclick=()=>{ candidateName=($('candidate-name') as HTMLInputElement).value.trim()||'You';
- started=true; $('title').classList.add('is-hidden'); $('hud').hidden=false; $('dock').hidden=false; $('legend').hidden=true; $('joystick').hidden=false; applyWeekMood();
+ started=true; $('title').classList.add('is-hidden'); $('hud').hidden=false; $('dock').hidden=false; $('legend').hidden=true; $('joystick').hidden=false; $('drive-hud').hidden=false; initDrive(); applyWeekMood();
  document.documentElement.style.setProperty('--party',partyColour);
  ensureAudio(); fanfare(); flyHome(); prevStats=null; renderStats(); setCoach(0);
  reward('LEVEL 1 — you are behind 40% to 60%','Drive your bus to a red county. 2 moves this week.');
  canvas.focus(); };
+let presidentUI:{refresh:()=>void}|null=null;
+function enterPresident(){
+ governing=true; started=true; election=false; document.body.classList.add('is-governing');
+ $('title').classList.add('is-hidden'); $('end-screen').hidden=true;
+ $('hud').hidden=true; $('dock').hidden=true; $('coach').hidden=true;
+ $('mission').hidden=true; $('legend').hidden=true;
+ $('joystick').hidden=false; $('drive-hud').hidden=false;
+ if(!drive.pos.length())initDrive();
+ drive.pos.copy(stateHousePos).add(new THREE.Vector3(0,0.06,4.2)); drive.vel.set(0,0);
+ drive.yaw=Math.PI/2; actors.setPlayerDrive(drive.pos,drive.yaw,0,0,0);
+ governingScene='statehouse';
+ if(!presidentUI)presidentUI=mountPresident($('president-ui'),{
+   getCounty:()=>selected?{code:selected.code,name:selected.name,region:selected.region}:null,
+   onScene:(place)=>{governingScene=place;
+     if(place!=='county'){const at=place==='statehouse'?stateHousePos:parliamentPos;
+       drive.pos.copy(at).add(new THREE.Vector3(0,0.06,4.6));drive.vel.set(0,0);
+       actors.setPlayerDrive(drive.pos,drive.yaw,0,0,0);} },
+   toast,fanfare});
+ else { $('president-ui').hidden=false; presidentUI.refresh(); }
+ ensureAudio(); startEngine();
+ reward('🏛️ PRESIDENT SIMULATOR','Govern Kenya for 5 years — 20 quarters. Progress saves automatically.');
+}
+$('president-btn').textContent=hasPresidentSave()?'🏛️ CONTINUE AS PRESIDENT':'🏛️ PRESIDENT SIMULATOR';
+$('president-btn').onclick=enterPresident;
 $('sound').onclick=()=>{ muted=!muted; try{localStorage.setItem('presidency-muted',muted?'1':'0');}catch{}
  syncSoundBtn(); if(!muted){ ensureAudio(); tick(760,0.06); } };
 let skipElection=false, electionAdvance:(()=>void)|null=null;
 $('election-skip').onclick=()=>{ if(reducedMotion&&electionAdvance){electionAdvance();return;} skipElection=true; electionAdvance?.(); };
 async function electionNight(){
- election=true; skipElection=false; $('coach').hidden=true; $('reward').hidden=true;
+ election=true; skipElection=false; $('coach').hidden=true; $('reward').hidden=true; $('drive-hud').hidden=true; $('joystick').hidden=true; stopEngine();
  $('dock').hidden=true; $('legend').hidden=true; selected=null; renderPanel();
  $('ticker').hidden=false; $('results-bar').hidden=false;
  $('app').classList.add('is-broadcast'); $('hud').hidden=true;
@@ -754,6 +910,7 @@ async function electionNight(){
    <button class="btn btn-gold btn-play" id="end-again">${win?'Play again':'Try again — win Round Two'}</button>
    <button class="btn btn-ghost" id="end-share">Share result</button>
    <button class="btn btn-ghost" id="end-results">See county results</button>
+   <button class="btn btn-gold" id="end-govern">${win?'🏛️ GOVERN KENYA — 5 YEARS':'🏛️ Try President Simulator'}</button>
   </div>`;
  $('end-again').onclick=()=>location.reload();
  $('end-share').onclick=async()=>{ const text=`The Presidency — ${candidateName}: ${nat.toFixed(1)}% nationally, 25%+ in ${c25}/47 counties. ${win?'President-elect!':'Runoff.'}`;
@@ -761,44 +918,179 @@ async function electionNight(){
      else{await navigator.clipboard.writeText(text); toast('Result copied — paste it anywhere.');} }
    catch{ toast('Sharing was cancelled.'); } };
  $('end-results').onclick=()=>{ end.hidden=true; showSearch(); };
+ $('end-govern').onclick=()=>enterPresident();
  ($('end-again') as HTMLButtonElement).focus();
  toast(win?'President-elect — both constitutional tests passed.':'Runoff — see exactly which test was missed.');
 }
 
+// ===== DRIVING GAME: real bus, real driving =====
+const drive={pos:new THREE.Vector3(),vel:new THREE.Vector2(),yaw:0.8,steer:0,
+ camMode:0,camDist:11.5,orbit:0,orbitPitch:0,keys:new Set<string>(),
+ joyX:0,joyY:0,gas:false,brake:false,boost:1,accel:0,arrivedCode:-1,mapTick:0};
+const busyFocus=new THREE.Vector3();
+function initDrive(){
+ const home=byCode.get(30)||counties[0];
+ drive.pos.copy(worldPos(home,1.62));
+ const sug=suggestedCounty(), w=worldPos(sug);
+ drive.yaw=Math.atan2(-(w.z-drive.pos.z),w.x-drive.pos.x);
+ drive.vel.set(0,0); drive.steer=0; drive.camMode=0; drive.orbit=0;
+ actors.setPlayerDrive(drive.pos,drive.yaw,0,0,0);
+ camera.position.copy(drive.pos).add(new THREE.Vector3(-9,5,9));
+ startEngine();
+}
+function targetCounty(){ return selected||suggestedCounty(); }
+function distToCounty(c:County){ const w=worldPos(c);
+ return Math.hypot(w.x-drive.pos.x,w.z-drive.pos.z); }
+function isArrived(c:County){ return started&&distToCounty(c)<3.6; }
+function nearestRoadDist(){
+ let best=1e9;
+ for(const e of roadEdges)for(let i=0;i<e.pts.length-1;i++){
+  const A=e.pts[i],B=e.pts[i+1];
+  const abx=B.x-A.x,aby=B.y-A.y,len2=abx*abx+aby*aby||1;
+  const t=clamp(((drive.pos.x-A.x)*abx+(drive.pos.z-A.y)*aby)/len2,0,1);
+  const dx=drive.pos.x-(A.x+abx*t),dy=drive.pos.z-(A.y+aby*t);
+  const d=dx*dx+dy*dy; if(d<best)best=d; }
+ return Math.sqrt(best);
+}
+function updateDrive(dt:number,t:number){
+ const tgt=targetCounty(), tw=worldPos(tgt);
+ arrivalRing.visible=arrivalBeam.visible=started&&!election;
+ arrivalRing.position.set(tw.x,1.66,tw.z);
+ arrivalBeam.position.set(tw.x,6,tw.z);
+ const pulse=1+Math.sin(t*4)*0.07; arrivalRing.scale.set(pulse,pulse,1);
+ (arrivalRing.material as THREE.MeshBasicMaterial).color.set(isArrived(tgt)?0x2ea36a:0xffd94d);
+ if(busy||$('modal').innerHTML||$('action-stage').childElementCount>0){
+   updateEngine(0,false); return; }
+ const k=drive.keys;
+ const throttle=(k.has('w')||k.has('arrowup')||drive.gas||drive.joyY<-0.3)?1:0;
+ const braking=(k.has('s')||k.has('arrowdown')||drive.brake||drive.joyY>0.3)?1:0;
+ const hand=k.has(' ');
+ const boosting=(k.has('shift'))&&throttle>0&&drive.boost>0.02;
+ const steerIn=((k.has('a')||k.has('arrowleft'))?1:0)-((k.has('d')||k.has('arrowright'))?1:0)-drive.joyX;
+ const fwd=new THREE.Vector2(Math.cos(drive.yaw),-Math.sin(drive.yaw));
+ const right=new THREE.Vector2(Math.sin(drive.yaw),Math.cos(drive.yaw));
+ let vF=drive.vel.dot(fwd), vL=drive.vel.dot(right);
+ const offroad=nearestRoadDist()>0.85;
+ const maxSpeed=(boosting?17.5:11.5)*(offroad?0.55:1);
+ let accel=0;
+ if(throttle){ accel=(boosting?13:8.5)*Math.max(0,1-Math.max(0,vF)/maxSpeed); vF+=accel*dt; }
+ if(braking){ if(vF>0.4){accel=-11;vF=Math.max(0,vF-11*dt);}
+   else {accel=-4.5;vF=Math.max(-4.5,vF-4.5*dt);} }
+ if(hand){ const dec=8*dt; vF-=Math.sign(vF)*Math.min(Math.abs(vF),dec); accel=-Math.sign(vF)*8; }
+ if(!throttle&&!braking) vF*=Math.exp(-0.55*dt);
+ vF*=Math.exp(-(offroad?0.5:0.12)*dt);
+ drive.boost=clamp(drive.boost+(boosting?-dt*0.32:dt*0.14),0,1);
+ // steering: less lock at speed, bicycle model, handbrake = drift
+ const maxSteer=0.55/(1+Math.abs(vF)*0.09);
+ const steerTarget=clamp(steerIn,-1,1)*maxSteer;
+ drive.steer+=(steerTarget-drive.steer)*Math.min(1,dt*9);
+ if(Math.abs(vF)>0.05)
+   drive.yaw+=(vF/1.9)*Math.tan(drive.steer)*(hand?1.55:1)*dt;
+ vL*=Math.exp(-(hand?1.7:8.5)*dt);           // lateral grip (low = drift)
+ const fwd2=new THREE.Vector2(Math.cos(drive.yaw),-Math.sin(drive.yaw));
+ const right2=new THREE.Vector2(Math.sin(drive.yaw),Math.cos(drive.yaw));
+ drive.vel.copy(fwd2.multiplyScalar(vF).add(right2.multiplyScalar(vL)));
+ drive.pos.x=clamp(drive.pos.x+drive.vel.x*dt,-42,42);
+ drive.pos.z=clamp(drive.pos.z+drive.vel.y*dt,-38,42);
+ drive.pos.y=1.62+(offroad&&Math.abs(vF)>2?Math.sin(t*31)*0.02:0);
+ drive.accel+=(accel-drive.accel)*Math.min(1,dt*6);
+ actors.setPlayerDrive(drive.pos,drive.yaw,vF,drive.steer,drive.accel);
+ updateEngine(Math.abs(vF),throttle>0);
+ // arrival unlock
+ const arrived=isArrived(tgt);
+ if(arrived&&drive.arrivedCode!==tgt.code){
+   drive.arrivedCode=tgt.code;
+   reward(`You arrived in ${tgt.name}!`,'Rally unlocked — press the gold Rally button.');
+   fanfare(); if(coachStep===0)setCoach(1); renderPanel();
+ } else if(!arrived) drive.arrivedCode=-1;
+ // HUD
+ $('speed-kmh').textContent=String(Math.round(Math.abs(vF)*11));
+ $('gear').textContent=vF>0.4?'D':vF<-0.4?'R':'N';
+ ($('boost-fill') as HTMLElement).style.width=(drive.boost*100)+'%';
+ const bearing=Math.atan2(tw.z-drive.pos.z,tw.x-drive.pos.x)-Math.atan2(fwd.y,fwd.x);
+ ($('nav-arrow') as HTMLElement).style.transform=`rotate(${(bearing*180/Math.PI-90).toFixed(0)}deg)`;
+ $('nav-dist').textContent=arrived?`${tgt.name} ✓`:`${tgt.name} ${Math.round(distToCounty(tgt)*11)} km`;
+ if(t-drive.mapTick>0.12){drive.mapTick=t;drawMinimap(tgt);}
+ // nearest county auto-select while driving through it
+ if(Math.abs(vF)>1){ let best:County|null=null,bd=3.6;
+  for(const c of counties){const d=distToCounty(c);if(d<bd){bd=d;best=c;}}
+  if(best&&selected?.code!==best.code){selected=best;counties.forEach(x=>refreshCounty(x.code));
+   renderPanel();syncDock();if(coachStep===0)setCoach(1);} }
+}
+function drawMinimap(tgt:County){
+ const cv=$('minimap') as HTMLCanvasElement, g=cv.getContext('2d'); if(!g)return;
+ const W=cv.width,H=cv.height, mx=(x:number)=>(x+42)/84*W, mz=(z:number)=>(z+38)/80*H;
+ g.fillStyle='rgba(10,26,44,1)'; g.fillRect(0,0,W,H);
+ g.strokeStyle='rgba(245,241,232,.28)'; g.lineWidth=1.4; g.beginPath();
+ for(const e of roadEdges){e.pts.forEach((pt,i)=>i?g.lineTo(mx(pt.x),mz(pt.y)):g.moveTo(mx(pt.x),mz(pt.y))); }
+ g.stroke();
+ for(const c of counties){const w=worldPos(c);
+  g.fillStyle=(support.get(c.code)||50)>=50?'#2ea36a':'#e5484d';
+  g.beginPath();g.arc(mx(w.x),mz(w.z),2.4,0,7);g.fill();}
+ const tw=worldPos(tgt);
+ g.strokeStyle='#ffd94d';g.lineWidth=2.4;g.beginPath();g.arc(mx(tw.x),mz(tw.z),7,0,7);g.stroke();
+ const alpha=Math.atan2(-Math.sin(drive.yaw),Math.cos(drive.yaw));
+ g.save();g.translate(mx(drive.pos.x),mz(drive.pos.z));g.rotate(alpha);
+ g.fillStyle='#ffffff';g.beginPath();g.moveTo(8,0);g.lineTo(-5,-5);g.lineTo(-5,5);g.closePath();g.fill();
+ g.restore();
+}
+const camPos=new THREE.Vector3(-20,24,30);
+function updateDriveCam(dt:number){
+ let desired:THREE.Vector3, look:THREE.Vector3;
+ if(governing&&governingScene!=='county'){
+   const at=governingScene==='statehouse'?stateHousePos:parliamentPos;
+   desired=at.clone().add(new THREE.Vector3(7.5,5.2,10.5)); look=at.clone().add(new THREE.Vector3(0,1.4,0)); }
+ else if(busy){ desired=busyFocus.clone().add(new THREE.Vector3(9,7.5,9)); look=busyFocus.clone().add(new THREE.Vector3(0,1,0)); }
+ else if(drive.camMode===1){ desired=drive.pos.clone().add(new THREE.Vector3(0,58,0.01));
+   look=drive.pos.clone(); }
+ else { const d=drive.camMode===2?6.2:drive.camDist;
+   const back=drive.yaw+Math.PI+drive.orbit;
+   desired=new THREE.Vector3(
+     drive.pos.x+Math.cos(back)*d,
+     drive.pos.y+(drive.camMode===2?2.4:4.6)+drive.orbitPitch,
+     drive.pos.z-Math.sin(back)*d);
+   const fwd=new THREE.Vector3(Math.cos(drive.yaw),0,-Math.sin(drive.yaw));
+   look=drive.pos.clone().addScaledVector(fwd,4.5).add(new THREE.Vector3(0,1.3,0)); }
+ camPos.lerp(desired,1-Math.exp(-dt*(busy?2.2:4.2)));
+ camera.position.copy(camPos); camera.lookAt(look);
+}
 addEventListener('keydown',e=>{
  const typing=(e.target as HTMLElement)?.matches('input,select,textarea');
  if(e.key==='/'&&started&&!election&&!typing){e.preventDefault();showSearch();return;}
  if(!started||election||typing)return;
+ const key=e.key.toLowerCase();
+ if(['w','a','s','d',' ','arrowup','arrowdown','arrowleft','arrowright','shift'].includes(key)){
+   e.preventDefault(); drive.keys.add(key); ensureAudio(); return; }
+ if(key==='c'){ drive.camMode=(drive.camMode+1)%3; drive.orbit=0; drive.orbitPitch=0;
+   toast(['Chase camera','Top camera','Close camera'][drive.camMode]+' — C to change'); return; }
+ if(key==='h'){ tick(392,0.28); tick(392,0.28,0.05); return; }
  if(e.key==='Escape'&&selected&&!$('modal').innerHTML){closePanel(true);}
  if(e.key==='Home'){closePanel();}
- if(e.key==='ArrowRight'||e.key==='ArrowLeft'){ const i=selected?counties.findIndex(c=>c.code===selected!.code):-1;
-  const n=counties[(i+(e.key==='ArrowRight'?1:-1)+47)%47]; selectCounty(n); }
- if(e.key==='Enter'&&selected&&document.activeElement===canvas){document.getElementById('panel-close')?.focus();} });
+ if(e.key===','||e.key==='.'){ const i=selected?counties.findIndex(c=>c.code===selected!.code):-1;
+  const n=counties[(i+(e.key==='.'?1:-1)+47)%47]; selectCounty(n); } });
+addEventListener('keyup',e=>{ drive.keys.delete(e.key.toLowerCase()); });
+addEventListener('blur',()=>drive.keys.clear());
 
-// ---------- joystick: drive the bus yourself ----------
+// joystick = steering + throttle; pedals = gas/brake
 {
  const joy=$('joystick'), knob=$('joy-knob'); let joyId:number|null=null;
  const setKnob=(dx:number,dy:number)=>{knob.style.transform=`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px))`;};
- joy.addEventListener('pointerdown',e=>{joyId=e.pointerId;joy.setPointerCapture(e.pointerId);});
+ joy.addEventListener('pointerdown',e=>{joyId=e.pointerId;joy.setPointerCapture(e.pointerId);ensureAudio();});
  joy.addEventListener('pointermove',e=>{
-   if(e.pointerId!==joyId||!started||election||busy)return;
+   if(e.pointerId!==joyId)return;
    const r=joy.getBoundingClientRect();
    let dx=e.clientX-(r.left+r.width/2), dy=e.clientY-(r.top+r.height/2);
    const len=Math.hypot(dx,dy), max=r.width/2-8;
    if(len>max){dx*=max/len;dy*=max/len;}
-   setKnob(dx,dy);
-   const p=actors.playerPos.clone();
-   p.x+=dx*0.045; p.z+=dy*0.045; p.x=clamp(p.x,-42,42); p.z=clamp(p.z,-38,42); p.y=1.7;
-   actors.placePlayer(p);
-   camGoal={theta:theta,phi:0.82,dist:52,target:new THREE.Vector3(p.x,0,p.z)};
-   // nearest county becomes selected when close
-   let best:County|null=null,bd=7;
-   for(const c of counties){const w=worldPos(c);const d=Math.hypot(w.x-p.x,w.z-p.z);if(d<bd){bd=d;best=c;}}
-   if(best&&selected?.code!==best.code){selected=best;counties.forEach(x=>refreshCounty(x.code));renderPanel();syncDock();
-     if(coachStep===0)setCoach(1);}
- });
- const endJoy=(e:PointerEvent)=>{if(e.pointerId===joyId){joyId=null;setKnob(0,0);}};
+   setKnob(dx,dy); drive.joyX=dx/max; drive.joyY=dy/max; });
+ const endJoy=(e:PointerEvent)=>{if(e.pointerId===joyId){joyId=null;setKnob(0,0);drive.joyX=0;drive.joyY=0;}};
  joy.addEventListener('pointerup',endJoy); joy.addEventListener('pointercancel',endJoy);
+ for(const [id,prop] of [['pedal-gas','gas'],['pedal-brake','brake']] as const){
+   const el=$(id);
+   const on=(e:PointerEvent)=>{e.preventDefault();(drive as any)[prop]=true;el.classList.add('is-down');ensureAudio();};
+   const off=()=>{(drive as any)[prop]=false;el.classList.remove('is-down');};
+   el.addEventListener('pointerdown',on); el.addEventListener('pointerup',off);
+   el.addEventListener('pointercancel',off); el.addEventListener('pointerleave',off); }
 }
 // ---------- county labels (HTML overlay, projected from 3D) ----------
 // Zoom-tiered so the map stays readable: major counties always, all 47
@@ -820,7 +1112,7 @@ function updateLabels(){
   const w=innerWidth,h=innerHeight, mobile=w<=768;
   // All-county tier kicks in earlier on desktop; on mobile it waits for a
   // closer zoom so labels never clutter a small screen.
-  const showAll=dist<(mobile?58:78);
+  const showAll=started?(drive.camMode===1||!mobile):dist<(mobile?58:78);
   for(const c of counties){
     const el=labelEls.get(c.code)!;
     const isSel=selected?.code===c.code;
@@ -857,6 +1149,22 @@ function tick(freq:number,dur=0.08,delay=0){
   osc.connect(g); g.connect(masterGain); osc.start(t0); osc.stop(t0+dur+0.02);
 }
 function fanfare(){ [523,659,784].forEach((f,i)=>tick(f,0.22,i*0.13)); }
+// procedural engine: sawtooth + lowpass, pitch follows speed
+let engineOsc:OscillatorNode|null=null, engineGain:GainNode|null=null, engineFilter:BiquadFilterNode|null=null;
+function startEngine(){
+ if(!audioCtx||!masterGain||engineOsc)return;
+ engineOsc=audioCtx.createOscillator(); engineOsc.type='sawtooth'; engineOsc.frequency.value=52;
+ engineFilter=audioCtx.createBiquadFilter(); engineFilter.type='lowpass'; engineFilter.frequency.value=320;
+ engineGain=audioCtx.createGain(); engineGain.gain.value=0;
+ engineOsc.connect(engineFilter); engineFilter.connect(engineGain); engineGain.connect(masterGain);
+ engineOsc.start(); }
+function updateEngine(speed:number,throttle:boolean){
+ if(!engineOsc||!engineGain||!engineFilter||!audioCtx)return;
+ const t=audioCtx.currentTime;
+ engineOsc.frequency.setTargetAtTime(52+speed*13+(throttle?26:0),t,0.08);
+ engineFilter.frequency.setTargetAtTime(300+speed*90,t,0.1);
+ engineGain.gain.setTargetAtTime(muted?0:0.028+Math.min(0.05,speed*0.004)+(throttle?0.02:0),t,0.12); }
+function stopEngine(){ try{engineOsc?.stop();}catch{} engineOsc=null; engineGain=null; }
 function syncSoundBtn(){ const b=document.getElementById('sound'); if(!b)return;
   b.classList.toggle('is-muted',muted); b.setAttribute('aria-pressed',String(muted));
   b.setAttribute('aria-label',muted?'Sound off — tap to turn on':'Sound on — tap to mute'); }
@@ -866,7 +1174,7 @@ function resize(){ const w=innerWidth,h=innerHeight; renderer.setSize(w,h); came
 addEventListener('resize',resize); resize();
 canvas.tabIndex=0;
 canvas.setAttribute('role','application');
-canvas.setAttribute('aria-label',"3D map of Kenya's 47 counties. Arrow keys cycle counties, Enter opens the selected county, slash finds a county by name.");
+canvas.setAttribute('aria-label',"3D Kenya driving game. W A S D or arrow keys drive the campaign bus, Space handbrake, Shift boost, C camera, comma and full stop cycle counties, slash finds a county.");
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();
  toast('Graphics context lost — reload the page to continue.');});
 let nightTarget=0;
@@ -886,9 +1194,10 @@ let lastT=0; function loop(){ raf=requestAnimationFrame(loop); const t=clock.get
  if(!reducedMotion){ beacon.scale.setScalar(1+Math.sin(t*2.4)*.06); glow.intensity=80+Math.sin(t*2.4)*22; }
  if(confetti.visible&&!reducedMotion){ confetti.rotation.y=t*.12; confetti.position.y=-((t*2.2)%10); }
  skyUniforms.uNight.value+=(nightTarget-skyUniforms.uNight.value)*(reducedMotion?1:.04);
+ if(started&&!election){updateDrive(dt,t);}
  actors.update(dt,t);
  if(rain.visible&&!reducedMotion){rain.position.y=-((t*9)%12);}
- applyCam(); renderer.render(scene,camera); updateLabels();
+ if(started&&!election)updateDriveCam(dt); else applyCam(); renderer.render(scene,camera); updateLabels();
  if(firstFrame){ firstFrame=false; document.getElementById('loading')?.remove(); } }
 loop();
 document.addEventListener('visibilitychange',()=>{

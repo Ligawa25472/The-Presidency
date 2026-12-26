@@ -42,3 +42,26 @@ acacias, adaptive pixel-ratio/shadows. HUD is HTML/CSS per Grace's design system
 
 Neutral politics: fictional candidate, real leaders in county panels only.
 No chart/bitcoin/forex imagery — the map is the chart.
+
+## Driving game + President Simulator
+
+Campaign: drive the real campaign bus yourself — **W/↑** accelerate,
+**S/↓** brake/reverse, **A/D** steer, **Space** handbrake/drift,
+**Shift** boost, **C** camera (chase/top/close), **H** horn, mouse-drag
+orbit, wheel zoom. Mobile: joystick + GAS/BRAKE pedals. Roads connect all
+47 county towns; follow the gold arrow/minimap and drive into the ring to
+unlock rally/market/coalition actions.
+
+Win the election (or tap **President Simulator** on the title screen) to
+govern Kenya for 5 years / 20 quarters: economy, budget, tax, debt,
+cabinet, parliament bills and impeachment risk, 47-county devolution,
+resources & minerals (Turkana oil, Kwale titanium, soda ash, gold,
+geothermal, water, forests, wildlife/tourism, agriculture, fisheries),
+KDF/police/border/intelligence/disaster/peacekeeping security, health,
+education, housing, transport, energy, trade/foreign and justice — all
+connected, with crises, approval by group/region, legacy grade and
+re-election. Progress auto-saves in localStorage.
+
+Balance: `npm run simulate` (campaign) and `npm run simulate:president`
+(governing). Support/governing numbers are invented; no real candidate is
+endorsed. Real county leaders are shown for information only.
