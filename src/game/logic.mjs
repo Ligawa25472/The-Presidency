@@ -115,36 +115,16 @@ export function weakestRegion(state, counties) {
 // Event cards: modest effects with real trade-offs. Choice A is never free
 // when it costs funds — applyEvent refuses an unaffordable A (no free benefit).
 export const EVENTS = [
-  {
-    title: 'Youth registration drive',
-    body: 'Young voters queue at Huduma centres. Back the drive or save funds?',
-    a: { label: 'Fund it · KSh 10m', cost: 10, national: 0.55 },
-    b: { label: 'Save funds', cost: 0, funds: 8 },
-  },
-  {
-    title: 'Cost of living debate',
-    body: 'A televised debate on unga, fuel and rent. Go bold or stay measured?',
-    a: { label: 'Bold plan', cost: 0, national: 0.65 },
-    b: { label: 'Measured', cost: 0, national: 0.25 },
-  },
-  {
-    title: 'County tour invitation',
-    body: 'Governors invite you to a devolution summit in your weakest region. Attend or send your deputy?',
-    a: { label: 'Attend · KSh 8m', cost: 8, region: 1.6 },
-    b: { label: 'Send deputy', cost: 0, region: 0.64 },
-  },
-  {
-    title: 'Viral clip',
-    body: 'A rally clip is everywhere. Amplify it or let it ride?',
-    a: { label: 'Amplify · KSh 6m', cost: 6, national: 0.5 },
-    b: { label: 'Let it ride', cost: 0, national: 0.2 },
-  },
-  {
-    title: 'Integrity pledge',
-    body: 'Civil society asks candidates to sign an integrity charter.',
-    a: { label: 'Sign publicly', cost: 0, national: 0.6 },
-    b: { label: 'Decline quietly', cost: 0, national: -0.5 },
-  },
+  { title:'The queue at the Huduma Centre', body:'It is 6.40am and the line already bends round the building — first-time voters with IDs in plastic sleeves. Your manager whispers: "Fund extra desks today, or the rival takes the photo."', a:{label:'Pay for extra desks · KSh 10m',cost:10,national:0.55}, b:{label:'Keep the money for fuel',cost:0,funds:8} },
+  { title:'Unga, rent, and a hot studio', body:'The debate host holds up a packet of unga. "Tell the mama mboga watching at home what changes on Monday." The rival is smiling. Your notes suddenly look very thin.', a:{label:'Give the bold, costed plan',cost:0,national:0.65}, b:{label:'Stay measured, promise a review',cost:0,national:0.25} },
+  { title:'Governors, tea, and a long table', body:'Governors in your weakest region have laid out tea and mandazi — and a list of stalled projects. Attend yourself and hear it plainly, or send your deputy and save the day?', a:{label:'Go yourself · KSh 8m',cost:8,region:1.6}, b:{label:'Send your deputy with apologies',cost:0,region:0.64} },
+  { title:'That clip from the rally', body:'A grandmother in the front row finished your slogan better than you did. By lunch the clip is on every matatu screen. Push it further, or let Kenyans pass it hand to hand?', a:{label:'Amplify it · KSh 6m',cost:6,national:0.5}, b:{label:'Let it travel on its own',cost:0,national:0.2} },
+  { title:'Sign here, in front of everyone', body:'Civil-society elders place an integrity charter on the table. Cameras are rolling. The rival signed yesterday — loudly. Your pen feels heavier than it should.', a:{label:'Sign, and publish your assets',cost:0,national:0.6}, b:{label:'Decline quietly, cite legal review',cost:0,national:-0.5} },
+  { title:'Rain on the rally ground', body:'Black clouds over the field, plastic chairs sinking into mud, and the crowd is still singing. Speak in the rain like you mean it, or move indoors and lose the moment?', a:{label:'Stay in the rain with them · KSh 5m tents',cost:5,national:0.55}, b:{label:'Move indoors, shorter speech',cost:0,national:0.15} },
+  { title:'The boda riders have a list', body:'Forty riders, helmets under their arms: fuel prices, police harassment, no parking bays in town. They do not want a slogan. They want three answers.', a:{label:'Sit with them, answer all three · KSh 7m',cost:7,region:1.5}, b:{label:'Promise a taskforce',cost:0,region:0.5} },
+  { title:'A rumour with your name on it', body:'By 9am a voice note claims you will close a beloved local factory. It is false, but it is moving faster than your bus. Radio correction now, or ignore it and look unbothered?', a:{label:'Go on local radio, correct it · KSh 6m',cost:6,national:0.5}, b:{label:'Ignore it, stay on message',cost:0,national:-0.3} },
+  { title:'Market women, 5am', body:'Before the town wakes, traders are unloading tomatoes by torchlight. Walk the stalls, hear what the county levy really costs them — and pay for the new shed roof they have begged for?', a:{label:'Walk, listen, fund the roof · KSh 9m',cost:9,region:1.7}, b:{label:'Wave from the bus, keep schedule',cost:0,region:0.4} },
+  { title:'The night before the posters', body:'Your printer calls: the rival has booked every billboard on the highway. There is one battered wall left by the bus stage — the one everyone actually reads.', a:{label:'Take the bus-stage wall · KSh 8m',cost:8,national:0.6}, b:{label:'Save it for the final week',cost:0,funds:6} },
 ];
 export const eventForTurn = (turn) => EVENTS[(turn - 1) % EVENTS.length];
 
