@@ -113,11 +113,11 @@ const ARC_POINTS = 40;
 
 /** Candidate / bus local layout inside an actor rig. */
 const CAND_SIDE = new THREE.Vector3(1.0, 0, 0.5);
-const CAND_ROOF = new THREE.Vector3(-0.35, 1.37, 0);
+const CAND_ROOF = new THREE.Vector3(-0.35, 1.78, 0);
 const CAND_STAGE = new THREE.Vector3(0, 0.38, -0.12);
 const BUS_PARK = new THREE.Vector3(-0.55, 0, -0.3);
 const BUS_CENTER = new THREE.Vector3(0, 0, 0);
-const BUS_RALLY = new THREE.Vector3(-2.7, 0, -0.75);
+const BUS_RALLY = new THREE.Vector3(-3.1, 0, -0.75);
 
 /* ------------------------------------------------------------------ */
 /* internal rig types                                                  */
@@ -130,10 +130,14 @@ interface FlagRig {
   phase: number;
 }
 
+interface WheelRig { pivot: THREE.Group; spin: THREE.Mesh; front: boolean; }
 interface BusRig {
   group: THREE.Group;
-  wheels: THREE.Mesh[];
+  body: THREE.Group;
+  wheels: WheelRig[];
   flag: FlagRig;
+  headlights: THREE.Group;
+  headlightMat: THREE.MeshStandardMaterial;
   lightBar: THREE.Mesh;
   lightMat: THREE.MeshStandardMaterial;
   trim: THREE.Mesh;
@@ -169,6 +173,7 @@ interface Actor {
   busRotY: number;
   yaw: number;
   celebrateT: number;
+  driveSpeed: number; driveSteer: number; driveAccel: number;
   travel: TravelState | null;
   arcGroup: THREE.Group;
   arcTube: THREE.Mesh;
@@ -223,6 +228,14 @@ export class CampaignActors {
   private readonly confRot = new Float32Array(MAX_CONFETTI * 3);
   private readonly confRotVel = new Float32Array(MAX_CONFETTI * 3);
   private readonly confLife = new Float32Array(MAX_CONFETTI);
+
+  /* dust trail (1 points draw call) */
+  private readonly dust: THREE.Points;
+  private readonly dustPos = new Float32Array(240 * 3);
+  private readonly dustVel = new Float32Array(240 * 3);
+  private readonly dustLife = new Float32Array(240);
+  private dustIdx = 0;
+  private headlightsOn = false;
 
   /* temps */
   private readonly tmpM = new THREE.Matrix4();
@@ -285,6 +298,13 @@ export class CampaignActors {
     for (let i = 0; i < MAX_CONFETTI; i++) this.confetti.setColorAt(i, this.tmpC.setHex(GOLD));
     this.group.add(this.confetti);
 
+    const dustGeo = new THREE.BufferGeometry();
+    dustGeo.setAttribute('position', new THREE.BufferAttribute(this.dustPos, 3));
+    this.dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({
+      color: 0xd8c49a, size: 0.34, transparent: true, opacity: 0.42, depthWrite: false,
+    }));
+    this.dust.frustumCulled = false;
+    this.group.add(this.dust);
     this.placeActor(this.player, this.playerPos);
     this.placeActor(this.rival, this.rivalPos);
     this.setBusLevel(0);
@@ -321,6 +341,25 @@ export class CampaignActors {
   /** Same as travelPlayer, for the rival (red arc). */
   travelRival(to: THREE.Vector3, dur?: number): Promise<void> {
     return this.travel(this.rival, to, dur);
+  }
+
+  /** Driving-game control: place player bus, heading, speed (units/s),
+   *  front-wheel steer (rad) and acceleration for suspension pitch. */
+  setPlayerDrive(p: THREE.Vector3, yaw: number, speed: number, steer: number, accel: number): void {
+    if (this.rallyActor === this.player) this.hideRally();
+    this.cancelTravel(this.player);
+    const a = this.player;
+    a.pos.copy(p); a.groundY = p.y; a.yaw = yaw;
+    a.driveSpeed = speed; a.driveSteer = steer; a.driveAccel = accel;
+    a.candLocal.copy(CAND_ROOF); a.candRotY = Math.PI / 2;
+    a.busLocal.copy(BUS_CENTER); a.busRotY = 0;
+  }
+  setHeadlights(on: boolean): void {
+    this.headlightsOn = on;
+    for (const a of [this.player, this.rival]) {
+      a.bus.headlights.visible = on;
+      a.bus.headlightMat.emissiveIntensity = on ? 2.6 : 0.55;
+    }
   }
 
   /**
@@ -419,6 +458,15 @@ export class CampaignActors {
     const step = clamp(dt, 0, 0.05);
     for (const actor of [this.player, this.rival]) {
       if (actor.travel) this.advanceTravel(actor, step, time);
+      else if (actor === this.player && Math.abs(actor.driveSpeed) > 0.001) {
+        for (const w of actor.bus.wheels) w.spin.rotation.z -= (actor.driveSpeed * step) / 0.27;
+      }
+      for (const w of actor.bus.wheels) if (w.front) w.pivot.rotation.y = -actor.driveSteer;
+      const spd = actor.travel ? 5 : Math.abs(actor.driveSpeed);
+      actor.bus.body.rotation.x = clamp(-actor.driveSteer * spd * 0.012, -0.09, 0.09)
+        + Math.sin(time * 13 + actor.phase) * 0.006 * clamp(spd / 6, 0, 1);
+      actor.bus.body.rotation.z = clamp(actor.driveAccel * 0.012, -0.07, 0.07);
+      actor.bus.body.position.y = Math.abs(Math.sin(time * 11 + actor.phase)) * 0.018 * clamp(spd / 7, 0, 1);
       actor.celebrateT = Math.max(0, actor.celebrateT - step);
       this.animateCandidate(actor, time);
       this.syncActor(actor, time);
@@ -431,6 +479,7 @@ export class CampaignActors {
     if (this.rallyGroup.visible && this.crowdCount > 0) this.updateCrowd(time);
     this.crowdExcite = Math.max(0, this.crowdExcite - step * 0.45);
     if (this.confettiActive) this.updateConfetti(step, time);
+    this.updateDust(step);
   }
 
   /* ---------------------------------------------------------------- */
@@ -530,66 +579,163 @@ export class CampaignActors {
   private buildBus(kind: 'player' | 'rival'): BusRig {
     const isPlayer = kind === 'player';
     const party = isPlayer ? PLAYER_GREEN : RIVAL_RED;
+    const partyDark = isPlayer ? 0x14532f : 0x7e1a20;
     const parts: THREE.BufferGeometry[] = [];
-    // body shell: cream upper, party-colour lower band, gold stripe, roof
-    addPart(parts, box(2.4, 1.0, 0.98), CREAM, { p: [0, 0.8, 0] });
-    addPart(parts, box(2.42, 0.42, 1.0), party, { p: [0, 0.52, 0] });
-    addPart(parts, box(2.43, 0.09, 1.01), GOLD, { p: [0, 0.76, 0] });
-    addPart(parts, box(2.2, 0.12, 0.88), party, { p: [-0.05, 1.36, 0] });
-    // window band + slanted windshield + rear window
-    addPart(parts, box(2.05, 0.34, 1.0), GLASS, { p: [-0.08, 1.05, 0] });
-    addPart(parts, box(0.08, 0.56, 0.84), GLASS, { p: [1.18, 0.98, 0], r: [0, 0, -0.22] });
-    addPart(parts, box(0.05, 0.4, 0.7), GLASS, { p: [-1.21, 1.0, 0] });
-    // window pillars over the band
-    for (let i = 0; i < 5; i++) {
-      addPart(parts, box(0.07, 0.36, 1.02), CREAM, { p: [-0.95 + i * 0.44, 1.05, 0] });
+    // ---- REAL coach body: 2.9 long (x, nose +x), 1.12 wide, roof 1.62 ----
+    addPart(parts, box(2.9, 0.34, 1.08), partyDark, { p: [0, 0.42, 0] });          // skirt
+    addPart(parts, box(2.9, 0.52, 1.12), party, { p: [0, 0.82, 0] });              // lower body
+    addPart(parts, box(2.92, 0.1, 1.14), GOLD, { p: [0, 1.1, 0] });                // gold waist stripe
+    addPart(parts, box(2.86, 0.44, 1.1), CREAM, { p: [-0.02, 1.36, 0] });          // upper cabin
+    addPart(parts, box(2.6, 0.1, 0.98), party, { p: [-0.08, 1.62, 0] });           // roof
+    addPart(parts, box(0.9, 0.12, 0.62), 0xd9d9de, { p: [-0.35, 1.72, 0] });       // roof AC pod
+    addPart(parts, box(0.16, 0.5, 1.02), party, { p: [1.42, 0.78, 0] });           // nose
+    // windshield (two panes + centre pillar + wipers) and destination board
+    for (const sd of [-1, 1]) {
+      addPart(parts, box(0.06, 0.52, 0.46), GLASS, { p: [1.44, 1.34, sd * 0.26], r: [0, 0, -0.16] });
+      addPart(parts, box(0.03, 0.4, 0.035), 0x1a1a1e, { p: [1.5, 1.3, sd * 0.24], r: [0, 0, -0.5] });
     }
-    // grille, headlights, bumper, mirrors, door outline
-    addPart(parts, box(0.06, 0.22, 0.5), 0x2b2b30, { p: [1.22, 0.52, 0] });
-    for (const s of [-1, 1]) {
-      addPart(parts, sph(0.085), 0xffe9a8, { p: [1.22, 0.58, s * 0.36] });
-      addPart(parts, box(0.05, 0.16, 0.1), 0x2b2b30, { p: [1.16, 1.08, s * 0.56] });
+    addPart(parts, box(0.07, 0.54, 0.07), CREAM, { p: [1.45, 1.34, 0], r: [0, 0, -0.16] });
+    addPart(parts, box(0.05, 0.16, 0.78), 0x14181f, { p: [1.47, 1.66, 0] });       // destination board
+    for (let i = 0; i < 7; i++) addPart(parts, box(0.02, 0.07, 0.07), 0xffd94d, { p: [1.5, 1.66, -0.3 + i * 0.1] });
+    // side windows: 6 framed panes per side + driver window
+    for (const sd of [-1, 1]) {
+      for (let i = 0; i < 6; i++) {
+        addPart(parts, box(0.34, 0.36, 0.04), GLASS, { p: [-1.08 + i * 0.42, 1.37, sd * 0.56] });
+        addPart(parts, box(0.36, 0.045, 0.045), 0x8a8a90, { p: [-1.08 + i * 0.42, 1.17, sd * 0.56] });
+      }
+      addPart(parts, box(0.4, 0.42, 0.04), GLASS, { p: [1.22, 1.34, sd * 0.55] });
+      // passenger door (front, both sides for game readability) with steps
+      addPart(parts, box(0.46, 0.98, 0.035), partyDark, { p: [1.05, 0.86, sd * 0.565] });
+      addPart(parts, box(0.36, 0.4, 0.04), GLASS, { p: [1.05, 1.12, sd * 0.57] });
+      addPart(parts, box(0.4, 0.06, 0.12), 0x3a3a40, { p: [1.05, 0.34, sd * 0.6] });
+      // chrome side trim, indicators, fuel flap
+      addPart(parts, box(2.7, 0.045, 0.03), 0xc9ccd4, { p: [-0.05, 0.62, sd * 0.575] });
+      addPart(parts, box(0.14, 0.07, 0.04), 0xff9f1c, { p: [1.36, 0.72, sd * 0.57] });
+      addPart(parts, cyl(0.09, 0.09, 0.03, 10), partyDark, { p: [-0.55, 0.78, sd * 0.57], r: [Math.PI / 2, 0, 0] });
+      // mirrors on arms
+      addPart(parts, box(0.3, 0.04, 0.04), 0x2b2b30, { p: [1.42, 1.52, sd * 0.66] });
+      addPart(parts, box(0.05, 0.26, 0.15), 0x2b2b30, { p: [1.52, 1.4, sd * 0.78] });
+      addPart(parts, box(0.02, 0.22, 0.12), 0xbfe3ff, { p: [1.5, 1.4, sd * 0.78] });
+      // wheel-arch trims + mudflaps
+      for (const wx of [0.95, -0.95]) {
+        addPart(parts, new THREE.TorusGeometry(0.34, 0.055, 6, 12, Math.PI), partyDark,
+          { p: [wx, 0.3, sd * 0.56] });
+        addPart(parts, box(0.05, 0.3, 0.3), 0x1c1c20, { p: [wx - 0.36, 0.22, sd * 0.5] });
+      }
     }
-    addPart(parts, box(0.12, 0.14, 1.0), 0x3a3a40, { p: [1.24, 0.3, 0] });
-    addPart(parts, box(0.12, 0.14, 1.0), 0x3a3a40, { p: [-1.24, 0.3, 0] });
-    addPart(parts, box(0.5, 0.78, 0.03), party, { p: [0.82, 0.72, 0.5] });
-    // roof speaker: base + twin megaphone cones facing sideways
-    addPart(parts, box(0.52, 0.16, 0.56), 0x2b2b30, { p: [0.55, 1.5, 0] });
-    for (const s of [-1, 1]) {
-      addPart(parts, cone(0.2, 0.36, 12), party,
-        { p: [0.55, 1.58, s * 0.44], r: [s > 0 ? -Math.PI / 2 : Math.PI / 2, 0, 0] });
-      addPart(parts, cyl(0.05, 0.05, 0.18, 8), 0x2b2b30, { p: [0.55, 1.58, s * 0.22], r: [Math.PI / 2, 0, 0] });
+    // grille slats, headlights, indicators, bumper, plate
+    for (let i = 0; i < 4; i++) addPart(parts, box(0.04, 0.045, 0.56), 0xc9ccd4, { p: [1.52, 0.62 + i * 0.09, 0] });
+    addPart(parts, box(0.05, 0.42, 0.62), 0x232328, { p: [1.5, 0.76, 0] });
+    for (let i = 0; i < 4; i++) addPart(parts, box(0.03, 0.04, 0.54), 0xc9ccd4, { p: [1.53, 0.62 + i * 0.09, 0] });
+    for (const sd of [-1, 1]) {
+      addPart(parts, cyl(0.11, 0.11, 0.06, 14), 0x2b2b30, { p: [1.51, 0.86, sd * 0.42], r: [0, 0, Math.PI / 2] });
+      addPart(parts, box(0.05, 0.09, 0.16), 0xff9f1c, { p: [1.52, 0.66, sd * 0.44] });
+      addPart(parts, box(0.05, 0.3, 0.14), 0xd7263d, { p: [-1.47, 0.82, sd * 0.44] }); // taillights
+      addPart(parts, box(0.05, 0.09, 0.14), 0xffffff, { p: [-1.47, 0.62, sd * 0.44] }); // reverse
     }
-    // flag pole at the rear roof
-    addPart(parts, cyl(0.025, 0.025, 0.85, 6), 0x8a8a90, { p: [-1.05, 1.8, 0] });
-    addPart(parts, sph(0.045), GOLD, { p: [-1.05, 2.24, 0] });
+    addPart(parts, box(0.14, 0.18, 1.14), 0x3a3a40, { p: [1.5, 0.34, 0] });
+    addPart(parts, box(0.14, 0.18, 1.14), 0x3a3a40, { p: [-1.5, 0.34, 0] });
+    addPart(parts, box(0.03, 0.13, 0.42), 0xffffff, { p: [1.58, 0.36, 0] });       // number plate
+    addPart(parts, box(0.03, 0.13, 0.42), 0xffffff, { p: [-1.58, 0.36, 0] });
+    addPart(parts, box(0.5, 0.5, 0.04), GLASS, { p: [-1.46, 1.32, 0] });           // rear window
+    addPart(parts, cyl(0.05, 0.05, 0.34, 8), 0x55555e, { p: [-1.5, 0.24, -0.36], r: [0, 0, Math.PI / 2] }); // exhaust
+    // roof speakers (twin megaphones) + flag pole
+    addPart(parts, box(0.52, 0.16, 0.56), 0x2b2b30, { p: [0.62, 1.72, 0] });
+    for (const sd of [-1, 1]) {
+      addPart(parts, cone(0.21, 0.38, 12), party,
+        { p: [0.62, 1.82, sd * 0.46], r: [sd > 0 ? -Math.PI / 2 : Math.PI / 2, 0, 0] });
+      addPart(parts, cyl(0.05, 0.05, 0.18, 8), 0x2b2b30, { p: [0.62, 1.82, sd * 0.23], r: [Math.PI / 2, 0, 0] });
+    }
+    addPart(parts, cyl(0.025, 0.025, 0.9, 6), 0x8a8a90, { p: [-1.28, 2.02, 0] });
+    addPart(parts, sph(0.045), GOLD, { p: [-1.28, 2.48, 0] });
 
     const group = new THREE.Group();
-    group.add(this.mergeMesh(parts));
+    const body = new THREE.Group();
+    body.add(this.mergeMesh(parts));
+    group.add(body);
 
-    // wheels: one merged mesh per axle so they spin as a pair
-    const wheels: THREE.Mesh[] = [];
-    for (const wx of [0.78, -0.78]) {
-      const wp: THREE.BufferGeometry[] = [];
-      for (const s of [-1, 1]) {
-        addPart(wp, cyl(0.21, 0.21, 0.13, 14), 0x1c1c20,
-          { p: [0, 0, s * 0.47], r: [Math.PI / 2, 0, 0] });
-        addPart(wp, cyl(0.1, 0.1, 0.15, 10), 0xb9b9c0,
-          { p: [0, 0, s * 0.47], r: [Math.PI / 2, 0, 0] });
-        addPart(wp, box(0.3, 0.06, 0.16), 0x8a8a90, { p: [0, 0, s * 0.47] });
-        addPart(wp, box(0.06, 0.3, 0.16), 0x8a8a90, { p: [0, 0, s * 0.47] });
-      }
-      const wheel = this.mergeMesh(wp);
-      wheel.position.set(wx, 0.21, 0);
-      wheels.push(wheel);
-      group.add(wheel);
+    // candidate poster on both sides (procedural canvas: sash colours + VOTE)
+    const poster = (() => {
+      const cv = document.createElement('canvas'); cv.width = 512; cv.height = 160;
+      const g = cv.getContext('2d')!;
+      g.fillStyle = isPlayer ? '#1f7a4d' : '#b0232a'; g.fillRect(0, 0, 512, 160);
+      g.fillStyle = '#c9a227'; g.fillRect(0, 128, 512, 32);
+      g.beginPath(); g.arc(82, 62, 42, 0, 7); g.fillStyle = isPlayer ? '#8a5a3b' : '#6b4429'; g.fill();
+      g.fillStyle = '#171310'; g.beginPath(); g.arc(82, 44, 42, Math.PI, 7); g.fill();
+      g.fillStyle = isPlayer ? '#1d3557' : '#7e1a20'; g.fillRect(38, 104, 88, 56);
+      g.strokeStyle = '#c9a227'; g.lineWidth = 16;
+      g.beginPath(); g.moveTo(44, 104); g.lineTo(122, 158); g.stroke();
+      g.fillStyle = '#ffffff'; g.font = '900 74px Archivo, system-ui, sans-serif';
+      g.fillText(isPlayer ? 'VOTE YOU' : 'RIVAL', 150, 92);
+      g.font = '800 34px Archivo, system-ui, sans-serif'; g.fillStyle = '#ffe9a8';
+      g.fillText(isPlayer ? 'PRESIDENT 2027' : 'WATCH OUT!', 152, 132);
+      const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    })();
+    for (const sd of [-1, 1]) {
+      const pm = new THREE.Mesh(new THREE.PlaneGeometry(1.55, 0.48),
+        new THREE.MeshStandardMaterial({ map: poster, roughness: 0.6 }));
+      pm.position.set(-0.35, 0.84, sd * 0.575);
+      if (sd < 0) pm.rotation.y = Math.PI;
+      body.add(pm);
     }
 
-    const flag = this.buildFlag(0.74, 0.44,
+    // headlights: emissive lamps + light cones (+ real spotlight, player)
+    const headlightMat = new THREE.MeshStandardMaterial({
+      color: 0xfff2c4, emissive: 0xffdf8a, emissiveIntensity: 0.55, roughness: 0.3,
+    });
+    const headlights = new THREE.Group();
+    headlights.visible = false;
+    for (const sd of [-1, 1]) {
+      const lamp = new THREE.Mesh(cyl(0.09, 0.09, 0.05, 14), headlightMat);
+      lamp.rotation.z = Math.PI / 2; lamp.position.set(1.54, 0.86, sd * 0.42);
+      body.add(lamp);
+      const beam = new THREE.Mesh(new THREE.ConeGeometry(0.85, 5.2, 16, 1, true),
+        new THREE.MeshBasicMaterial({
+          color: 0xffe9a8, transparent: true, opacity: 0.13,
+          blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
+        }));
+      beam.rotation.z = Math.PI / 2; beam.position.set(4.1, 0.72, sd * 0.42);
+      headlights.add(beam);
+    }
+    if (isPlayer) {
+      const spot = new THREE.SpotLight(0xffdf8a, 260, 34, 0.5, 0.55, 1.6);
+      spot.position.set(1.6, 1.0, 0);
+      spot.target.position.set(16, 0, 0);
+      headlights.add(spot, spot.target);
+    }
+    body.add(headlights);
+
+    // ---- wheels: individual, front pair steers on pivots, all spin ----
+    const wheels: WheelRig[] = [];
+    for (const wx of [0.95, -0.95]) {
+      for (const sd of [-1, 1]) {
+        const wp: THREE.BufferGeometry[] = [];
+        addPart(wp, cyl(0.27, 0.27, 0.19, 18), 0x17171b, { r: [Math.PI / 2, 0, 0] });       // tyre
+        addPart(wp, cyl(0.275, 0.275, 0.1, 18), 0x232328, { r: [Math.PI / 2, 0, 0] });      // tread band
+        addPart(wp, cyl(0.15, 0.15, 0.21, 14), 0xb9b9c0, { r: [Math.PI / 2, 0, 0] });       // hub
+        addPart(wp, cyl(0.06, 0.06, 0.24, 10), party, { r: [Math.PI / 2, 0, 0] });          // centre cap
+        for (let i = 0; i < 5; i++) {
+          const a = (i / 5) * Math.PI * 2;
+          addPart(wp, box(0.2, 0.055, 0.22), 0x8a8a90,
+            { p: [Math.cos(a) * 0.085, Math.sin(a) * 0.085, 0], r: [0, 0, a] });            // spokes
+          addPart(wp, sph(0.028), 0x3a3a40,
+            { p: [Math.cos(a) * 0.1, Math.sin(a) * 0.1, sd * 0.11] });                      // lug nuts
+        }
+        const spin = this.mergeMesh(wp);
+        const pivot = new THREE.Group();
+        pivot.position.set(wx, 0.27, sd * 0.52);
+        pivot.add(spin);
+        group.add(pivot);
+        wheels.push({ pivot, spin, front: wx > 0 });
+      }
+    }
+
+    const flag = this.buildFlag(0.78, 0.46,
       isPlayer ? [PLAYER_GREEN, GOLD, PLAYER_GREEN] : [RIVAL_RED, 0xffffff, RIVAL_RED],
       -1, isPlayer ? 0 : 2.1);
-    flag.mesh.position.set(-1.05, 2.0, 0);
-    group.add(flag.mesh);
+    flag.mesh.position.set(-1.28, 2.24, 0);
+    body.add(flag.mesh);
 
     // upgrade visuals (toggled by setBusLevel for the player)
     const lightMat = new THREE.MeshStandardMaterial({
@@ -603,27 +749,27 @@ export class CampaignActors {
     const lightGeo = mergeGeometries(lightParts, false);
     if (!lightGeo) throw new Error('CampaignActors: light bar merge failed');
     const lightBar = new THREE.Mesh(lightGeo, lightMat);
-    lightBar.position.set(1.02, 1.48, 0);
+    lightBar.position.set(1.18, 1.74, 0);
     lightBar.visible = false;
-    group.add(lightBar);
+    body.add(lightBar);
 
     const trimParts: THREE.BufferGeometry[] = [];
-    for (const s of [-1, 1]) {
-      addPart(trimParts, box(2.44, 0.07, 0.03), GOLD, { p: [0, 0.34, s * 0.51] });
+    for (const sd of [-1, 1]) {
+      addPart(trimParts, box(2.94, 0.07, 0.03), GOLD, { p: [0, 0.3, sd * 0.57] });
     }
     const trim = this.mergeMesh(trimParts);
     trim.visible = false;
-    group.add(trim);
+    body.add(trim);
 
     const spkParts: THREE.BufferGeometry[] = [];
     addPart(spkParts, box(0.4, 0.14, 0.4), 0x2b2b30, { p: [0, 0, 0] });
     addPart(spkParts, cone(0.24, 0.42, 12), GOLD, { p: [-0.3, 0.16, 0], r: [0, 0, -Math.PI / 2.4] });
     const extraSpeaker = this.mergeMesh(spkParts);
-    extraSpeaker.position.set(-0.62, 1.48, 0);
+    extraSpeaker.position.set(-0.85, 1.72, 0);
     extraSpeaker.visible = false;
-    group.add(extraSpeaker);
+    body.add(extraSpeaker);
 
-    return { group, wheels, flag, lightBar, lightMat, trim, extraSpeaker };
+    return { group, body, wheels, flag, headlights, headlightMat, lightBar, lightMat, trim, extraSpeaker };
   }
 
   private buildActor(kind: 'player' | 'rival', pos: THREE.Vector3): Actor {
@@ -680,7 +826,7 @@ export class CampaignActors {
       candLocal: CAND_SIDE.clone(),
       busLocal: BUS_PARK.clone(),
       candRotY: 0, busRotY: 0.18, yaw: 0,
-      celebrateT: 0, travel: null,
+      celebrateT: 0, driveSpeed: 0, driveSteer: 0, driveAccel: 0, travel: null,
       arcGroup, arcTube, arcPoints, arcRing,
     };
   }
@@ -901,8 +1047,9 @@ export class CampaignActors {
     // wheel spin from actual ground speed + engine bob while mounted
     const speed = dt > 0 ? actor.pos.distanceTo(tr.prevPos) / dt : 0;
     tr.prevPos.copy(actor.pos);
-    for (const w of actor.bus.wheels) w.rotation.z -= (speed * dt) / 0.21;
-    actor.bus.group.position.y = actor.busLocal.y +
+    for (const w of actor.bus.wheels) w.spin.rotation.z -= (speed * dt) / 0.27;
+    actor.driveSpeed = speed;
+    actor.bus.body.position.y =
       Math.sin(time * 17 + actor.phase) * 0.022 * mount * clamp(speed / 4, 0, 1);
 
     actor.arcPoints.geometry.setDrawRange(0, Math.floor(eased * ARC_POINTS));
@@ -937,13 +1084,7 @@ export class CampaignActors {
       : Math.sin(time * 2.1 + actor.phase) * 0.015;
     actor.candidate.position.set(actor.candLocal.x, actor.candLocal.y + hop, actor.candLocal.z);
     actor.candidate.rotation.y = actor.candRotY;
-    if (!actor.travel) {
-      actor.bus.group.position.copy(actor.busLocal);
-    } else {
-      actor.bus.group.position.x = actor.busLocal.x;
-      actor.bus.group.position.z = actor.busLocal.z;
-      // y (bob) already set in advanceTravel
-    }
+    actor.bus.group.position.copy(actor.busLocal);
     actor.bus.group.rotation.y = actor.busRotY;
     // blob shadow stays on the ground even while the bus is airborne
     const lift = Math.max(0, actor.pos.y - actor.groundY);
@@ -974,6 +1115,31 @@ export class CampaignActors {
         Math.sin(by * 5 + time * 5.2 + flag.phase) * 0.02 * reach;
     }
     pos.needsUpdate = true;
+  }
+
+  private updateDust(dt: number): void {
+    const a = this.player;
+    if (Math.abs(a.driveSpeed) > 2.4 && !a.travel) {
+      const fwdX = Math.cos(a.yaw), fwdZ = -Math.sin(a.yaw);
+      for (let n = 0; n < 3; n++) {
+        const i = this.dustIdx; this.dustIdx = (this.dustIdx + 1) % 240;
+        const side = (Math.random() - 0.5) * 0.9;
+        this.dustPos.set([
+          a.pos.x - fwdX * 1.5 + fwdZ * side, a.pos.y + 0.18, a.pos.z - fwdZ * 1.5 - fwdX * side,
+        ], i * 3);
+        this.dustVel.set([-fwdX * (0.6 + Math.random()), 0.5 + Math.random() * 0.7,
+          -fwdZ * (0.6 + Math.random())], i * 3);
+        this.dustLife[i] = 0.9 + Math.random() * 0.7;
+      }
+    }
+    for (let i = 0; i < 240; i++) {
+      if (this.dustLife[i] <= 0) { this.dustPos[i * 3 + 1] = -50; continue; }
+      this.dustLife[i] -= dt;
+      this.dustPos[i * 3] += this.dustVel[i * 3] * dt;
+      this.dustPos[i * 3 + 1] += this.dustVel[i * 3 + 1] * dt;
+      this.dustPos[i * 3 + 2] += this.dustVel[i * 3 + 2] * dt;
+    }
+    (this.dust.geometry.attributes.position as THREE.BufferAttribute).needsUpdate = true;
   }
 
   /* ---------------------------------------------------------------- */
