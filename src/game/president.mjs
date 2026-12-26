@@ -33,47 +33,47 @@ function newBill(st){ const [title,pop]=BILLS[Math.floor(rng(st)*BILLS.length)];
  st.bill={title,popularity:pop,whip:0}; }
 
 export const ACTIONS=[
- {id:'tax-rich',cat:'Economy',icon:'§',title:'Tax the wealthy & big firms',desc:'+Revenue, business grumbles',fx:{treasury:70,Business:-6,approval:2,capital:-4}},
- {id:'tax-cut',cat:'Economy',icon:'§',title:'Cut PAYE & fuel tax',desc:'Cheaper living, less revenue',fx:{treasury:-40,costLiving:-3,Workers:6,approval:4,debt:1.2}},
- {id:'fuel-subsidy',cat:'Economy',icon:'§',title:'Fuel & unga subsidy',desc:'Prices fall now, debt rises',fx:{treasury:-45,costLiving:-4,inflation:-0.7,approval:5,debt:1.6,Parents:6}},
- {id:'health',cat:'Services',icon:'§',title:'Fund hospitals & SHA',desc:'Health up, treasury down',fx:{treasury:-35,approval:4,Parents:7,Elders:6,debt:0.8}},
- {id:'education',cat:'Services',icon:'§',title:'Build classrooms, hire teachers',desc:'Parents & youth cheer',fx:{treasury:-33,approval:4,Parents:7,Youth:5,debt:0.7}},
- {id:'roads',cat:'Services',icon:'§',title:'Roads & rail programme',desc:'Jobs + trade, slow payoff',fx:{treasury:-48,growth:0.5,unemployment:-0.5,Business:5,debt:1.4}},
- {id:'agriculture',cat:'Services',icon:'§',title:'Fertiliser & irrigation',desc:'Farmers win, food cheaper',fx:{treasury:-30,Farmers:9,costLiving:-2,inflation:-0.4,debt:0.7}},
- {id:'youth-jobs',cat:'People',icon:'§',title:'Youth jobs & digital hubs',desc:'Youth approval + jobs',fx:{treasury:-28,Youth:10,unemployment:-0.7,approval:3,debt:0.6}},
- {id:'housing',cat:'People',icon:'§',title:'Affordable housing drive',desc:'Workers cheer, costly',fx:{treasury:-43,Workers:8,unemployment:-0.4,approval:3,debt:1.2}},
- {id:'borrow',cat:'Economy',icon:'§',title:'Borrow on Eurobond market',desc:'Cash now, debt + shilling risk',fx:{treasury:150,debt:3.2,shilling:2,Business:-2}},
- {id:'austerity',cat:'Economy',icon:'§',title:'Austerity: cut wastage',desc:'Debt down, services squeezed',fx:{treasury:60,debt:-1.8,approval:-3,Workers:-4,Business:4}},
- {id:'anti-corruption',cat:'Integrity',icon:'§',title:'EACC crackdown',desc:'Corruption down, allies nervous',fx:{corruption:-12,approval:5,media:6,cohesion:-7,capital:-5}},
- {id:'media',cat:'People',icon:'§',title:'Town halls & media tour',desc:'Explain yourself to Kenya',fx:{media:9,approval:3,protest:-6,treasury:-8}},
- {id:'security',cat:'Integrity',icon:'§',title:'Police & border security',desc:'Safety up, rights groups watch',fx:{treasury:-25,approval:3,Elders:4,Youth:-3,debt:0.5}},
- {id:'trade',cat:'Economy',icon:'§',title:'Trade deal & exports push',desc:'Growth + shilling stronger',fx:{growth:0.6,shilling:-3,Business:7,Farmers:3,treasury:25}},
- {id:'county-fund',cat:'Counties',icon:'§',title:'Fund a county project',desc:'Pick a county on the map first',fx:{treasury:-23,approval:2,debt:0.5},needsCounty:true},
- {id:'oil-licence',cat:'Resources',icon:'§',title:'Turkana oil licence round',desc:'Royalties up, environment & county share matter',fx:{treasury:55,'res:Oil':14,environment:-5,corruption:3,approval:1}},
- {id:'titanium',cat:'Resources',icon:'§',title:'Kwale titanium expansion',desc:'Exports up, coast watches pollution',fx:{treasury:40,'res:Titanium':12,environment:-4,Business:3}},
- {id:'soda-ash',cat:'Resources',icon:'§',title:'Soda ash & minerals deal',desc:'Steady royalties, protect the lake',fx:{treasury:32,'res:Soda ash':10,environment:-2}},
- {id:'gold',cat:'Resources',icon:'§',title:'Formalise gold mining',desc:'Miners licensed, smuggling down',fx:{treasury:30,'res:Gold':12,corruption:-3,Youth:3,environment:-2}},
- {id:'geothermal',cat:'Resources',icon:'§',title:'Geothermal power expansion',desc:'Cheap clean power, Rift Valley jobs',fx:{treasury:-42,'res:Geothermal':14,'sector:Energy':9,environment:3,Business:4}},
- {id:'water',cat:'Resources',icon:'§',title:'Dams & water for all',desc:'Drought-proof counties',fx:{treasury:-45,'res:Water':13,Farmers:6,approval:3}},
- {id:'forests',cat:'Resources',icon:'§',title:'Protect & replant forests',desc:'Carbon money, loggers angry',fx:{treasury:-18,'res:Forests':13,environment:9,approval:3,corruption:-2}},
- {id:'wildlife',cat:'Resources',icon:'§',title:'Wildlife & tourism push',desc:'Visitors bring dollars, rangers funded',fx:{treasury:-22,'res:Wildlife':12,environment:5,Business:4,approval:2}},
- {id:'fisheries',cat:'Resources',icon:'§',title:'Blue economy & fisheries',desc:'Coast & lake jobs, cold chains',fx:{treasury:-26,'res:Fisheries':13,Youth:4,approval:2}},
- {id:'agri-exports',cat:'Resources',icon:'§',title:'Tea, coffee & avocado exports',desc:'Farmers earn more abroad',fx:{treasury:24,'res:Agriculture':9,Farmers:7,shilling:-2}},
- {id:'env-enforce',cat:'Resources',icon:'§',title:'Pollution enforcement',desc:'Fines for polluters, rivers clean',fx:{treasury:18,environment:8,corruption:-3,Business:-3,approval:3}},
- {id:'kdf',cat:'Security',icon:'§',title:'KDF readiness & welfare',desc:'Training, housing, equipment upkeep',fx:{treasury:-48,'sec:KDF':12,'sec:Terror risk':-5,approval:2,debt:0.5}},
- {id:'police-reform',cat:'Security',icon:'§',title:'Police reform & community policing',desc:'Trust up, crime down',fx:{treasury:-36,'sec:Police':12,approval:4,Youth:4,corruption:-3}},
- {id:'border',cat:'Security',icon:'§',title:'Border security & surveillance',desc:'Smuggling & incursions down',fx:{treasury:-34,'sec:Border':12,'sec:Terror risk':-6}},
- {id:'intel',cat:'Security',icon:'§',title:'Intelligence & cyber defence',desc:'Prevent attacks, protect systems',fx:{treasury:-30,'sec:Intelligence':13,'sec:Terror risk':-7,corruption:1}},
- {id:'disaster',cat:'Security',icon:'§',title:'Disaster response corps',desc:'Flood/drought rescue ready',fx:{treasury:-28,'sec:Disaster response':14,approval:4}},
- {id:'peacekeeping',cat:'Security',icon:'§',title:'Peacekeeping missions',desc:'Kenya respected, UN reimburses',fx:{treasury:22,'sec:Peacekeeping':11,media:4,approval:2}},
- {id:'arms-deal',cat:'Security',icon:'§',title:'Defence equipment deal',desc:'Capability up, debt & scrutiny too',fx:{treasury:-65,'sec:KDF':9,debt:1.1,corruption:4,media:-3}},
- {id:'health-insurance',cat:'Services',icon:'§',title:'Universal health cover push',desc:'SHA works for everyone',fx:{treasury:-40,'sector:Health':12,Parents:6,approval:3}},
- {id:'education-quality',cat:'Services',icon:'§',title:'CBC quality & school meals',desc:'Learning + nutrition up',fx:{treasury:-38,'sector:Education':12,Parents:6,Youth:3}},
- {id:'housing-fund',cat:'Services',icon:'§',title:'Housing fund & slum upgrade',desc:'Roofs, water, dignity',fx:{treasury:-48,'sector:Housing':13,Workers:6,unemployment:-0.3}},
- {id:'transport',cat:'Services',icon:'§',title:'Matatu, BRT & rail upgrade',desc:'Nairobi moves again',fx:{treasury:-52,'sector:Transport':13,Business:4,Workers:4,environment:2}},
- {id:'energy-access',cat:'Services',icon:'§',title:'Last-mile electricity',desc:'Homes & kiosks connected',fx:{treasury:-40,'sector:Energy':11,approval:4,Youth:3}},
- {id:'justice',cat:'Integrity',icon:'§',title:'Courts & legal aid reform',desc:'Cases move, justice for all',fx:{treasury:-26,'sector:Justice':13,corruption:-5,approval:3,media:3}},
- {id:'foreign',cat:'Economy',icon:'§',title:'Foreign partnerships & diaspora',desc:'Investment, remittances, respect',fx:{treasury:34,'sector:Trade':10,Business:4,media:3}},
+ {id:'tax-rich',cat:'Economy',title:'Tax the wealthy & big firms',desc:'+Revenue, business grumbles',fx:{treasury:70,Business:-6,approval:2,capital:-4}},
+ {id:'tax-cut',cat:'Economy',title:'Cut PAYE & fuel tax',desc:'Cheaper living, less revenue',fx:{treasury:-40,costLiving:-3,Workers:6,approval:4,debt:1.2}},
+ {id:'fuel-subsidy',cat:'Economy',title:'Fuel & unga subsidy',desc:'Prices fall now, debt rises',fx:{treasury:-45,costLiving:-4,inflation:-0.7,approval:5,debt:1.6,Parents:6}},
+ {id:'health',cat:'Services',title:'Fund hospitals & SHA',desc:'Health up, treasury down',fx:{treasury:-35,approval:4,Parents:7,Elders:6,debt:0.8}},
+ {id:'education',cat:'Services',title:'Build classrooms, hire teachers',desc:'Parents & youth cheer',fx:{treasury:-33,approval:4,Parents:7,Youth:5,debt:0.7}},
+ {id:'roads',cat:'Services',title:'Roads & rail programme',desc:'Jobs + trade, slow payoff',fx:{treasury:-48,growth:0.5,unemployment:-0.5,Business:5,debt:1.4}},
+ {id:'agriculture',cat:'Services',title:'Fertiliser & irrigation',desc:'Farmers win, food cheaper',fx:{treasury:-30,Farmers:9,costLiving:-2,inflation:-0.4,debt:0.7}},
+ {id:'youth-jobs',cat:'People',title:'Youth jobs & digital hubs',desc:'Youth approval + jobs',fx:{treasury:-28,Youth:10,unemployment:-0.7,approval:3,debt:0.6}},
+ {id:'housing',cat:'People',title:'Affordable housing drive',desc:'Workers cheer, costly',fx:{treasury:-43,Workers:8,unemployment:-0.4,approval:3,debt:1.2}},
+ {id:'borrow',cat:'Economy',title:'Borrow on Eurobond market',desc:'Cash now, debt + shilling risk',fx:{treasury:150,debt:3.2,shilling:2,Business:-2}},
+ {id:'austerity',cat:'Economy',title:'Austerity: cut wastage',desc:'Debt down, services squeezed',fx:{treasury:60,debt:-1.8,approval:-3,Workers:-4,Business:4}},
+ {id:'anti-corruption',cat:'Integrity',title:'EACC crackdown',desc:'Corruption down, allies nervous',fx:{corruption:-12,approval:5,media:6,cohesion:-7,capital:-5}},
+ {id:'media',cat:'People',title:'Town halls & media tour',desc:'Explain yourself to Kenya',fx:{media:9,approval:3,protest:-6,treasury:-8}},
+ {id:'security',cat:'Integrity',title:'Police & border security',desc:'Safety up, rights groups watch',fx:{treasury:-25,approval:3,Elders:4,Youth:-3,debt:0.5}},
+ {id:'trade',cat:'Economy',title:'Trade deal & exports push',desc:'Growth + shilling stronger',fx:{growth:0.6,shilling:-3,Business:7,Farmers:3,treasury:25}},
+ {id:'county-fund',cat:'Counties',title:'Fund a county project',desc:'Pick a county on the map first',fx:{treasury:-23,approval:2,debt:0.5},needsCounty:true},
+ {id:'oil-licence',cat:'Resources',title:'Turkana oil licence round',desc:'Royalties up, environment & county share matter',fx:{treasury:55,'res:Oil':14,environment:-5,corruption:3,approval:1}},
+ {id:'titanium',cat:'Resources',title:'Kwale titanium expansion',desc:'Exports up, coast watches pollution',fx:{treasury:40,'res:Titanium':12,environment:-4,Business:3}},
+ {id:'soda-ash',cat:'Resources',title:'Soda ash & minerals deal',desc:'Steady royalties, protect the lake',fx:{treasury:32,'res:Soda ash':10,environment:-2}},
+ {id:'gold',cat:'Resources',title:'Formalise gold mining',desc:'Miners licensed, smuggling down',fx:{treasury:30,'res:Gold':12,corruption:-3,Youth:3,environment:-2}},
+ {id:'geothermal',cat:'Resources',title:'Geothermal power expansion',desc:'Cheap clean power, Rift Valley jobs',fx:{treasury:-42,'res:Geothermal':14,'sector:Energy':9,environment:3,Business:4}},
+ {id:'water',cat:'Resources',title:'Dams & water for all',desc:'Drought-proof counties',fx:{treasury:-45,'res:Water':13,Farmers:6,approval:3}},
+ {id:'forests',cat:'Resources',title:'Protect & replant forests',desc:'Carbon money, loggers angry',fx:{treasury:-18,'res:Forests':13,environment:9,approval:3,corruption:-2}},
+ {id:'wildlife',cat:'Resources',title:'Wildlife & tourism push',desc:'Visitors bring dollars, rangers funded',fx:{treasury:-22,'res:Wildlife':12,environment:5,Business:4,approval:2}},
+ {id:'fisheries',cat:'Resources',title:'Blue economy & fisheries',desc:'Coast & lake jobs, cold chains',fx:{treasury:-26,'res:Fisheries':13,Youth:4,approval:2}},
+ {id:'agri-exports',cat:'Resources',title:'Tea, coffee & avocado exports',desc:'Farmers earn more abroad',fx:{treasury:24,'res:Agriculture':9,Farmers:7,shilling:-2}},
+ {id:'env-enforce',cat:'Resources',title:'Pollution enforcement',desc:'Fines for polluters, rivers clean',fx:{treasury:18,environment:8,corruption:-3,Business:-3,approval:3}},
+ {id:'kdf',cat:'Security',title:'KDF readiness & welfare',desc:'Training, housing, equipment upkeep',fx:{treasury:-48,'sec:KDF':12,'sec:Terror risk':-5,approval:2,debt:0.5}},
+ {id:'police-reform',cat:'Security',title:'Police reform & community policing',desc:'Trust up, crime down',fx:{treasury:-36,'sec:Police':12,approval:4,Youth:4,corruption:-3}},
+ {id:'border',cat:'Security',title:'Border security & surveillance',desc:'Smuggling & incursions down',fx:{treasury:-34,'sec:Border':12,'sec:Terror risk':-6}},
+ {id:'intel',cat:'Security',title:'Intelligence & cyber defence',desc:'Prevent attacks, protect systems',fx:{treasury:-30,'sec:Intelligence':13,'sec:Terror risk':-7,corruption:1}},
+ {id:'disaster',cat:'Security',title:'Disaster response corps',desc:'Flood/drought rescue ready',fx:{treasury:-28,'sec:Disaster response':14,approval:4}},
+ {id:'peacekeeping',cat:'Security',title:'Peacekeeping missions',desc:'Kenya respected, UN reimburses',fx:{treasury:22,'sec:Peacekeeping':11,media:4,approval:2}},
+ {id:'arms-deal',cat:'Security',title:'Defence equipment deal',desc:'Capability up, debt & scrutiny too',fx:{treasury:-65,'sec:KDF':9,debt:1.1,corruption:4,media:-3}},
+ {id:'health-insurance',cat:'Services',title:'Universal health cover push',desc:'SHA works for everyone',fx:{treasury:-40,'sector:Health':12,Parents:6,approval:3}},
+ {id:'education-quality',cat:'Services',title:'CBC quality & school meals',desc:'Learning + nutrition up',fx:{treasury:-38,'sector:Education':12,Parents:6,Youth:3}},
+ {id:'housing-fund',cat:'Services',title:'Housing fund & slum upgrade',desc:'Roofs, water, dignity',fx:{treasury:-48,'sector:Housing':13,Workers:6,unemployment:-0.3}},
+ {id:'transport',cat:'Services',title:'Matatu, BRT & rail upgrade',desc:'Nairobi moves again',fx:{treasury:-52,'sector:Transport':13,Business:4,Workers:4,environment:2}},
+ {id:'energy-access',cat:'Services',title:'Last-mile electricity',desc:'Homes & kiosks connected',fx:{treasury:-40,'sector:Energy':11,approval:4,Youth:3}},
+ {id:'justice',cat:'Integrity',title:'Courts & legal aid reform',desc:'Cases move, justice for all',fx:{treasury:-26,'sector:Justice':13,corruption:-5,approval:3,media:3}},
+ {id:'foreign',cat:'Economy',title:'Foreign partnerships & diaspora',desc:'Investment, remittances, respect',fx:{treasury:34,'sector:Trade':10,Business:4,media:3}},
 ];
 function applyFx(st,fx){
  for(const [k,v] of Object.entries(fx)){
@@ -99,14 +99,19 @@ export function ensureState(st){
  if(st.environment===undefined)st.environment=58;
  return st;
 }
+const FX_LABEL={approval:'approval',costLiving:'cost of living',unemployment:'people out of work',
+ inflation:'inflation',debt:'debt',growth:'growth',shilling:'shilling per dollar',corruption:'corruption',
+ media:'press mood',protest:'protests',capital:'political capital',cohesion:'coalition loyalty',
+ environment:'environment'};
 export function applyAction(st,id,county=null){
  if(st.over||st.pendingCrisis) return {ok:false,msg:'Deal with the crisis first!'};
- if(st.ap<=0) return {ok:false,msg:'No actions left — end the quarter.'};
+ if(st.ap<=0) return {ok:false,msg:'No moves left — end the quarter.'};
  const a=ACTIONS.find(x=>x.id===id); if(!a) return {ok:false,msg:'Unknown action'};
  if(a.needsCounty&&!county) return {ok:false,msg:'Tap a county on the map first.'};
  st.ap--; const uses=st.actionUses[id]||0; st.actionUses[id]=uses+1;
  const scaled={}; for(const [k,v] of Object.entries(a.fx))
   scaled[k]=k==='treasury'?v:v*Math.pow(0.72,uses);
+ const preApproval=st.approval,preGroups={...st.groups};
  applyFx(st,scaled);
  if(id==='tax-rich')st.tax=clamp(st.tax+0.06,0.8,1.3);
  if(id==='tax-cut')st.tax=clamp(st.tax-0.06,0.8,1.3);
@@ -116,13 +121,17 @@ export function applyAction(st,id,county=null){
   st.legacy+=5;
  }
  st.legacy+=1;
- return {ok:true,msg:`${a.icon} ${a.title} — done.`};
+ const fxText=Object.entries(scaled).filter(([k])=>k!=='treasury').slice(0,3)
+  .map(([k,v])=>{let real=v; if(k==='approval'&&real>0)real*=(104-preApproval)/72; if(k in preGroups&&real>0)real*=(104-preGroups[k])/72; return `${FX_LABEL[k]||k.replace(/^(res|sec|sector):/,'')} ${real>0?'+':''}${Math.round(real*10)/10}`;}).join(', ');
+ const repeat=uses?` Repeat play: effects are at ${Math.round(Math.pow(0.72,uses)*100)}% — the country has heard this one before.`:'';
+ const local=id==='county-fund'&&county?` ${county.name||'The county'} feels it first: local mood and ${county.region||''} approval rise, project #${st.countyProjects[county.code]} on the ground.`:'';
+ return {ok:true,msg:`${a.title} — done${fxText?`: ${fxText}`:''}.${repeat}${local}`};
 }
 export function whipBill(st){
- if(st.ap<=0)return{ok:false,msg:'No actions left.'};
+ if(st.ap<=0)return{ok:false,msg:'No moves left.'};
  if(st.capital<12)return{ok:false,msg:'Not enough political capital.'};
  st.ap--; st.capital-=12; st.bill.whip+=18; st.cohesion=clamp(st.cohesion+4);
- return{ok:true,msg:` Whipped MPs for ${st.bill.title}.`};
+ return{ok:true,msg:`Whipped MPs for ${st.bill.title}.`};
 }
 export function fireMinister(st,ministry){
  const old=st.cabinet[ministry]; if(!old)return{ok:false,msg:'Vacant'};
@@ -173,7 +182,8 @@ export function resolveCrisis(st,choice){
 export function endQuarter(st){
  if(st.over)return{events:['Term over.']};
  if(st.pendingCrisis)return{events:['Resolve the crisis first!'],blocked:true};
- const events=[];
+ const events=[]; const before={approval:st.approval,treasury:st.treasury,corruption:st.corruption};
+ let revenue=0,spending=0,royalties=0;
  // cabinet competence / scandals
  let comp=0,integ=0,n=0;
  for(const m of MINISTRIES){ const min=st.cabinet[m];
@@ -186,9 +196,9 @@ export function endQuarter(st){
  }
  comp=n?comp/n:40; integ=n?integ/n:40;
  // economy tick — connected systems
- const royalties=Object.values(st.resources).reduce((a,b)=>a+b,0)*0.10;
- const revenue=655*st.tax*(0.9+st.growth/80)+royalties;
- const spending=618+st.debt*0.52+(comp<55?28:0);
+ royalties=Object.values(st.resources).reduce((a,b)=>a+b,0)*0.10;
+ revenue=655*st.tax*(0.9+st.growth/80)+royalties;
+ spending=618+st.debt*0.52+(comp<55?28:0);
  st.treasury+=revenue-spending;
  if(st.treasury<0){ st.debt=clamp(st.debt+(-st.treasury)/55,30,110);
   events.push('The Treasury account hit empty — government borrowed just to pay salaries on Friday.'); st.treasury=20; }
@@ -247,8 +257,11 @@ export function endQuarter(st){
  st.quarter++; st.ap=3;
  if(st.quarter>20&&!st.over){ st.over=true; events.push('️ Five years done — election day again!'); }
  else newBill(st);
- st.log=[...events,...st.log].slice(0,30);
- return{events,passed,bill:bill.title};
+ const dA=st.approval-before.approval,dT=st.treasury-before.treasury,dC=st.corruption-before.corruption;
+ const fmt=v=>`${v>0?'+':''}${Math.round(v*10)/10}`;
+ const summary=`Quarter closed: approval ${fmt(dA)} (cost of living ${st.costLiving.toFixed(0)}, inflation ${st.inflation.toFixed(1)}%, ${st.unemployment.toFixed(1)}% out of work — that is what people felt), Treasury ${fmt(dT)}bn (revenue KSh ${revenue.toFixed(0)}bn incl. royalties KSh ${royalties.toFixed(0)}bn, spending KSh ${spending.toFixed(0)}bn), corruption ${fmt(dC)} (cabinet honesty averaged ${integ.toFixed(0)}).`;
+ st.log=[summary,...events,...st.log].slice(0,30);
+ return{events,summary,passed,bill:bill.title};
 }
 export function legacyGrade(st){
  const score=st.legacy+st.approval*1.15+(72-st.debt)*2.3+(9-st.inflation)*6+(15-st.unemployment)*5;

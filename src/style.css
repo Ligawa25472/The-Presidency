@@ -878,3 +878,72 @@ body.is-governing .county-panel{top:auto;bottom:calc(var(--card-dock-h) + 14px +
   .pres-play-card,.pres-end-card{transition:none}
   .pres-play-card:hover:not(:disabled),.pres-play-card:focus-visible:not(:disabled){transform:none}
 }
+
+/* ===== Public-blocker fixes (desktop playtest PR#7) ===== */
+/* 1 County panel: fully above dock, scrollable body, sticky TOUR foot, ink on cream */
+body.is-governing .county-panel{z-index:58;right:14px;width:min(380px,calc(100vw - 28px));
+  bottom:calc(var(--card-dock-h) + 12px + var(--safe-bottom,0px));
+  max-height:calc(100dvh - var(--card-dock-h) - 176px);min-height:0;overflow:hidden}
+.county-panel .panel-head{flex:none;color:var(--hand-ink)}
+.county-panel .panel-title,.county-panel .kicker{color:var(--hand-ink)}
+.county-panel .kicker{color:var(--hand-red);font-weight:900}
+.county-panel .panel-close{color:var(--hand-ink);background:var(--hand-cream);border:2px solid var(--hand-ink)}
+.county-panel .panel-body{flex:1 1 auto;min-height:0;overflow-y:auto;background:transparent;padding:10px 18px}
+.county-panel .panel-foot{flex:none;position:sticky;bottom:0;background:var(--hand-paper);
+  border-top:3px dashed rgb(42 28 16/.35);padding:10px 16px 12px;z-index:2}
+.county-panel .panel-foot-note{color:var(--hand-ink-soft)}
+/* 2 Card dock: footer always inside card, visible scrollbar + arrows/fades */
+.pres-dock{padding-bottom:calc(14px + var(--safe-bottom,0px))}
+.pres-hand-wrap{position:relative}
+.pres-hand{padding:20px 38px 14px;scrollbar-width:auto;scrollbar-color:var(--hand-ochre-bright) rgb(0 0 0/.45)}
+.pres-hand::-webkit-scrollbar{height:12px}
+.pres-hand::-webkit-scrollbar-track{background:rgb(0 0 0/.45);border-radius:99px}
+.pres-hand::-webkit-scrollbar-thumb{background:var(--hand-ochre-bright);border:2px solid var(--hand-ink);border-radius:99px}
+.pres-hand-fade{position:absolute;top:34px;bottom:14px;width:34px;z-index:4;pointer-events:none}
+.pres-hand-fade--l{left:0;background:linear-gradient(90deg,rgb(20 28 16/.85),transparent)}
+.pres-hand-fade--r{right:0;background:linear-gradient(-90deg,rgb(20 28 16/.85),transparent)}
+.pres-scroll{position:absolute;top:44%;z-index:5;width:44px;height:44px;border-radius:50%;
+  background:var(--hand-ochre-bright);color:var(--hand-ink);border:3px solid var(--hand-ink);
+  font-size:1.3rem;font-weight:900;box-shadow:3px 4px 0 rgb(0 0 0/.5)}
+.pres-scroll--l{left:0}.pres-scroll--r{right:0}
+.pres-play-card{height:calc(var(--card-dock-h) - 122px);min-height:150px;max-height:none;overflow:hidden}
+.pres-play-card small{flex:0 1 auto}
+.pres-card-fx,.pres-card-cost,.pres-play-card em{flex:none}
+.pres-play-card em{padding-bottom:2px;color:var(--hand-green-deep)}
+/* 3 Neema: text scrolls, Start-new-term pinned visible */
+.pres-neema{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.pres-neema-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;padding-right:4px;
+  scrollbar-width:thin;scrollbar-color:var(--hand-red) transparent}
+.pres-neema .pres-new{flex:none;align-self:flex-start}
+/* 4 Toast / visiting banner / crisis / landing footer */
+.toast{top:calc(152px + var(--safe-top,0px));z-index:66;max-width:min(580px,calc(100vw - 32px));
+  background:var(--hand-ink);color:var(--hand-cream);border:3px solid var(--hand-ochre-bright);
+  border-left-width:8px;border-radius:12px 4px 13px 5px;font-weight:700;text-align:center;
+  box-shadow:5px 6px 0 rgb(0 0 0/.5)}
+.reward{top:calc(196px + var(--safe-top,0px));transform:translate(-50%,0);z-index:56;max-width:min(560px,92vw)}
+@keyframes rewardPop{0%{transform:translate(-50%,10px) scale(.92);opacity:0}
+  100%{transform:translate(-50%,0) scale(1);opacity:1}}
+.pres-crisis{z-index:70;color:#fff}
+.pres-crisis h2,.pres-crisis>p{color:#fff}
+.pres-crisis .pres-voice{background:var(--hand-cream);color:var(--hand-ink)}
+.pres-crisis .pres-voice b{color:var(--hand-red)}
+.pres-crisis button{color:var(--hand-ink)}
+.v2-title{overflow-y:auto;padding-bottom:calc(30px + var(--safe-bottom,0px));gap:10px}
+.title-disclaimer{position:relative;z-index:2;margin:4px auto 0;padding:7px 14px;
+  background:rgb(20 28 16/.88);color:var(--hand-cream);border:2px solid rgb(243 227 189/.55);
+  border-radius:10px 3px 11px 4px;font-weight:700}
+@media(max-height:760px){.v2-game-name{font-size:clamp(2.6rem,8vw,4.6rem)}
+  .v2-mission-line{font-size:.92rem}.v2-play{padding:12px 44px!important}}
+/* 6 Smaller map labels */
+.county-label{font-size:9.5px;letter-spacing:.03em;
+  text-shadow:1px 1px 0 rgb(20 26 16/.95),-1px 1px 0 rgb(20 26 16/.8),0 0 6px rgb(20 26 16/.8)}
+.county-label.is-major{font-size:10.5px}.county-label.is-capital{font-size:11px}
+@media(max-width:768px){
+  body.is-governing .county-panel{max-height:calc(100dvh - var(--card-dock-h) - 150px)}
+  .pres-play-card{height:calc(var(--card-dock-h) - 132px);min-height:142px}
+  .pres-neema{max-height:86px;flex-direction:row;align-items:center;gap:8px}
+  .pres-neema .pres-new{position:static;flex:none}
+  .toast{top:calc(138px + var(--safe-top,0px))}
+  .reward{top:calc(178px + var(--safe-top,0px))}
+  .county-label{font-size:9px}.county-label.is-major,.county-label.is-capital{font-size:10px}
+}

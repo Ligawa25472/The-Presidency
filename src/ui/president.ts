@@ -7,6 +7,7 @@ export interface PresidentHooks {
   onScene: (place: 'statehouse' | 'parliament' | 'county') => void;
   toast: (msg: string) => void;
   fanfare: () => void;
+  onCountyFunded?: (county: { code: number; name: string; region: string }) => void;
 }
 const SAVE_KEY = 'the-presidency-save-v1';
 const esc = (v: string) => v.replace(/[&<>"']/g, ch =>
@@ -65,7 +66,7 @@ export function mountPresident(root: HTMLElement, hooks: PresidentHooks) {
     <div class="pres-top">
       <div class="pres-title">STATE HOUSE <span>President · Year ${year}, quarter ${q} of 20</span></div>
       <div class="pres-approval"><strong>${st.approval.toFixed(0)}%</strong><span>of the country approves</span>${bar(st.approval, st.approval >= 50 ? '#2ea36a' : st.approval >= 35 ? '#f5b301' : '#e5484d')}</div>
-      <div class="pres-ap" aria-label="${st.ap} moves left this quarter">${'●'.repeat(st.ap)}${'○'.repeat(3 - st.ap)}<span>moves left</span></div>
+      <div class="pres-ap" aria-label="${st.ap} move${st.ap === 1 ? '' : 's'} left this quarter">${'●'.repeat(st.ap)}${'○'.repeat(3 - st.ap)}<span>move${st.ap === 1 ? '' : 's'} left</span></div>
       <div class="pres-chips" aria-label="The state of the country">
         <span>Treasury: KSh ${st.treasury.toFixed(0)}bn</span>
         <span class="${st.debt > 82 ? 'bad' : ''}">Debt ${st.debt.toFixed(0)}%</span>
@@ -85,13 +86,17 @@ export function mountPresident(root: HTMLElement, hooks: PresidentHooks) {
       </nav>
       <div class="pres-dock-row">
         <aside class="pres-neema" aria-live="polite">
-          <strong>Neema's note</strong>
+          <div class="pres-neema-scroll"><strong>Neema's note</strong>
           <p>${esc(headline())}</p>
-          ${report.slice(0, 2).map(r => `<p>${esc(r)}</p>`).join('')}
+          ${report.slice(0, 2).map(r => `<p>${esc(r)}</p>`).join('')}</div>
           <button class="pres-new" id="pres-new">Start a new term</button>
         </aside>
         <section class="pres-hand-wrap" aria-label="Decision cards">
-          <p class="pres-hand-hint">${st.ap > 0 ? `Your hand — tap a card, or flick it up to play · ${st.ap} move${st.ap === 1 ? '' : 's'} left` : 'No moves left — close the quarter, Rais.'}</p>
+          <p class="pres-hand-hint">${st.ap > 0 ? `Your hand — tap a card, or flick it up to play · ${st.ap} move${st.ap === 1 ? '' : 's'} left · scroll for more cards ›` : 'No moves left — close the quarter, Rais.'}</p>
+          <span class="pres-hand-fade pres-hand-fade--l" aria-hidden="true"></span>
+          <span class="pres-hand-fade pres-hand-fade--r" aria-hidden="true"></span>
+          <button class="pres-scroll pres-scroll--l" id="pres-scroll-l" aria-label="Scroll cards left">‹</button>
+          <button class="pres-scroll pres-scroll--r" id="pres-scroll-r" aria-label="Scroll cards right">›</button>
           <div class="pres-hand" role="list">${hand(county)}</div>
         </section>
         <button class="pres-end pres-end-card" id="pres-end" ${st.over || st.pendingCrisis ? 'disabled' : ''}>
@@ -143,9 +148,21 @@ export function mountPresident(root: HTMLElement, hooks: PresidentHooks) {
     const treasury = (a.fx as Record<string, number>).treasury ?? 0;
     const cost = treasury < 0 ? `KSh ${Math.abs(treasury)}bn · 1 move`
       : treasury > 0 ? `+KSh ${treasury}bn · 1 move` : '1 move';
+    const FX: Record<string, string> = { approval: 'approval', costLiving: 'cost of living',
+      unemployment: 'out of work', inflation: 'inflation', debt: 'debt', growth: 'growth',
+      shilling: 'KSh per dollar', corruption: 'corruption', media: 'press mood', protest: 'protests',
+      capital: 'capital', cohesion: 'coalition loyalty', environment: 'environment' };
+    const uses = st.actionUses[a.id] ?? 0, scale = Math.pow(0.72, uses);
     const fx = Object.entries(a.fx as Record<string, number>)
       .filter(([k]) => k !== 'treasury').slice(0, 3)
-      .map(([k, v]) => `${k.replace(/^(res|sec|sector):/, '')} ${v > 0 ? '+' : ''}${v}`).join(' · ');
+      .map(([k, v]) => {
+        let real = v * scale; // repeat plays diminish
+        if (k === 'approval' && real > 0) real *= (104 - st.approval) / 72; // harder to impress when already popular
+        const g = (st.groups as Record<string, number>)[k];
+        if (g !== undefined && real > 0) real *= (104 - g) / 72;
+        const label = FX[k] ?? k.replace(/^(res|sec|sector):/, '');
+        return `${label} ${real > 0 ? '+' : ''}${Math.round(real * 10) / 10}`;
+      }).join(' · ') + (uses ? ` · repeat: ${Math.round(scale * 100)}% strength` : ' · about, this quarter');
     const needs = a.needsCounty && !county;
     const disabled = st.ap <= 0 || !!st.pendingCrisis || needs;
     return `<button class="pres-card pres-play-card" data-action="${a.id}" role="listitem" ${disabled ? 'disabled' : ''}
@@ -255,7 +272,12 @@ export function mountPresident(root: HTMLElement, hooks: PresidentHooks) {
       b.addEventListener('pointercancel', () => { startY = 0; b.style.transform = ''; });
       const play = (btn: HTMLButtonElement) => {
         const r = applyAction(st, btn.dataset.action!, county);
-        hooks.toast(r.msg); if (r.ok) hooks.fanfare(); render();
+        hooks.toast(r.msg);
+        if (r.ok && btn.dataset.action === 'county-fund' && county) {
+          hooks.onCountyFunded?.(county);
+          report = [`${county.name}: project #${st.countyProjects[county.code] ?? 1} funded — the baraza heard it from you first, and ${county.region} approval is up.`, ...report];
+        }
+        if (r.ok) hooks.fanfare(); render();
       };
       b.onclick = () => { if (!flicked) play(b); flicked = false; };
     });
@@ -268,12 +290,15 @@ export function mountPresident(root: HTMLElement, hooks: PresidentHooks) {
     root.querySelectorAll<HTMLButtonElement>('[data-crisis]').forEach(b => b.onclick = () => {
       hooks.toast(resolveCrisis(st, b.dataset.crisis!).msg); render();
     });
+    const handEl = root.querySelector<HTMLElement>('.pres-hand');
+    root.querySelector('#pres-scroll-l')?.addEventListener('click', () => handEl?.scrollBy({ left: -360, behavior: 'smooth' }));
+    root.querySelector('#pres-scroll-r')?.addEventListener('click', () => handEl?.scrollBy({ left: 360, behavior: 'smooth' }));
     const whip = root.querySelector<HTMLButtonElement>('#pres-whip');
     if (whip) whip.onclick = () => { hooks.toast(whipBill(st).msg); render(); };
     const end = root.querySelector<HTMLButtonElement>('#pres-end');
     if (end) end.onclick = () => {
       const r = endQuarter(st);
-      report = r.events.length ? r.events : ['A quiet quarter — the kind presidents pray for and journalists dread.'];
+      report = [r.summary, ...r.events].filter(Boolean).length ? [r.summary, ...r.events].filter(Boolean) as string[] : ['A quiet quarter — the kind presidents pray for and journalists dread.'];
       if (r.passed) hooks.fanfare();
       hooks.onScene(st.pendingCrisis ? 'statehouse' : tab === 'parliament' ? 'parliament' : 'statehouse');
       render();

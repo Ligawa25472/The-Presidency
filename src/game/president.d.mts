@@ -9,15 +9,15 @@ export interface Presidency{seed:number;quarter:number;ap:number;over:boolean;re
  sectors:Record<string,number>;actionUses:Record<string,number>;
  bill:{title:string;popularity:number;whip:number}|null;
  pendingCrisis:{id:string;title:string;body:string;a:{label:string};b:{label:string}}|null;log:string[]}
-export interface PresAction{id:string;cat:string;icon:string;title:string;desc:string;needsCounty?:boolean;fx:Record<string,number>}
+export interface PresAction{id:string;cat:string;icon?:string;title:string;desc:string;needsCounty?:boolean;fx:Record<string,number>}
 export const ACTIONS:PresAction[];
 export function ensureState(st:Presidency):Presidency;
 export function createPresidency(seed?:number):Presidency;
-export function applyAction(st:Presidency,id:string,county?:{code:number;region:string}|null):{ok:boolean;msg:string};
+export function applyAction(st:Presidency,id:string,county?:{code:number;name?:string;region:string}|null):{ok:boolean;msg:string};
 export function whipBill(st:Presidency):{ok:boolean;msg:string};
 export function fireMinister(st:Presidency,m:string):{ok:boolean;msg:string};
 export function appointMinister(st:Presidency,m:string,name:string):{ok:boolean;msg:string};
 export function resolveCrisis(st:Presidency,c:string):{ok:boolean;msg:string};
-export function endQuarter(st:Presidency):{events:string[];passed?:boolean;bill?:string;blocked?:boolean};
+export function endQuarter(st:Presidency):{events:string[];summary?:string;passed?:boolean;bill?:string;blocked?:boolean};
 export function legacyGrade(st:Presidency):string;
 export function reelection(st:Presidency):{win:boolean;pct:number;msg:string};

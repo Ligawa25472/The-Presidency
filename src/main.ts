@@ -232,10 +232,10 @@ function landmark(kind:'statehouse'|'parliament',at:THREE.Vector3){
  add(new THREE.CylinderGeometry(.035,.035,2.6,6),0x8a8a90,0,3.1,1.7);
  const flagCols=[0x1a1a1e,0xffffff,0xb3352b,0x1f7a4d];
  flagCols.forEach((c,i)=>add(new THREE.BoxGeometry(.95,.17,.03),c,.5,4.18-i*.18,1.7));
- g.position.copy(at); scene.add(g); return g;
+ g.scale.setScalar(.6); g.position.copy(at); scene.add(g); return g;
 }
-const stateHousePos=new THREE.Vector3(nbo.x-8,1.56,-nbo.y+6.5);
-const parliamentPos=new THREE.Vector3(nbo.x+8,1.56,-nbo.y+6.5);
+const stateHousePos=new THREE.Vector3(nbo.x-11.5,1.56,-nbo.y+9.5);
+const parliamentPos=new THREE.Vector3(nbo.x+11.5,1.56,-nbo.y+9.5);
 landmark('statehouse',stateHousePos); landmark('parliament',parliamentPos);
 let governing=false, governingScene:'statehouse'|'parliament'|'county'='statehouse';
 // ===== v2: living actors — candidate, rival, buses, crowd, stage =====
@@ -823,7 +823,11 @@ function enterPresident(){
    if(place==='county'){ if(selected)flyTo(selected); else flyHome(); }
    else {const at=place==='statehouse'?stateHousePos:parliamentPos;
     parkBus(at.clone().add(new THREE.Vector3(0,0.06,4.6)),Math.PI/2);} },
-  toast,fanfare});
+  toast,fanfare,
+  onCountyFunded:(c)=>{ const cur=support.get(c.code)||50;
+   support.set(c.code,clamp(cur+Math.max(2,7*(104-cur)/72))); refreshCounty(c.code);
+   if(selected?.code===c.code)renderPanel();
+   reward(`${c.name} project funded`,`Local mood is up — the panel shows the new feeling in ${c.name}.`); }});
  else { $('president-ui').hidden=false; presidentUI.refresh(); }
  ensureAudio();
  reward('Karibu State House, Rais.',`${CHIEF_OF_STAFF.name}, your chief of staff: "First file is ready, and so is the tea. Five years, twenty quarters."`);
@@ -960,17 +964,23 @@ function updateLabels(){
  const w=innerWidth,h=innerHeight, mobile=w<=768;
  // All-county tier kicks in earlier on desktop; on mobile it waits for a
  // closer zoom so labels never clutter a small screen.
- const showAll=dist<(mobile?72:96);
+ const showAll=dist<(mobile?56:76);
+ const MID=new Set(['Bungoma','Busia','Siaya','Homa Bay','Migori','Kericho','Nandi','Baringo','Laikipia','Nyeri','Machakos','Kajiado','Kwale','Wajir','Marsabit','Isiolo','Embu','Murang\'a']);
+ const showMid=dist<(mobile?84:108);
  for(const c of counties){
   const el=labelEls.get(c.code)!;
   const isSel=selected?.code===c.code;
-  if(!started||(!showAll&&!MAJOR.has(c.name)&&!isSel)){ el.style.display='none'; continue; }
+  if(!started||(!showAll&&!MAJOR.has(c.name)&&!(showMid&&MID.has(c.name))&&!isSel)){ el.style.display='none'; continue; }
   const p=proj(c.centroid.lon,c.centroid.lat);
   labelVec.set(p.x,2.1,-p.y).project(camera);
   if(labelVec.z>1||labelVec.x<-1.05||labelVec.x>1.05||labelVec.y<-1.05||labelVec.y>1.05){
    el.style.display='none'; continue; }
   el.style.display='block';
-  el.style.transform=`translate(-50%,-100%) translate(${((labelVec.x*.5+.5)*w).toFixed(1)}px,${((-labelVec.y*.5+.5)*h).toFixed(1)}px)`;
+  const OFF:Record<string,[number,number]>={Kakamega:[-16,-4],Vihiga:[14,6],Bungoma:[-8,-10],Busia:[-18,4],
+   Siaya:[-14,-6],Kisumu:[10,8],'Homa Bay':[-12,8],Migori:[-6,12],Kericho:[-12,4],Bomet:[10,10],
+   Nandi:[12,-6],'Uasin Gishu':[0,-12],Kiambu:[16,-8],Nairobi:[0,14],Nakuru:[-14,-6],Baringo:[12,-8]};
+  const [ox,oy]=OFF[c.name]??[0,0];
+  el.style.transform=`translate(-50%,-100%) translate(${((labelVec.x*.5+.5)*w+ox).toFixed(1)}px,${((-labelVec.y*.5+.5)*h+oy).toFixed(1)}px)`;
   el.classList.toggle('is-selected',isSel);
   el.classList.toggle('is-suggested',coachStep===0&&started&&c.code===suggestedCounty().code);
  }
