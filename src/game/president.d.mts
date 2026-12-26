@@ -9,7 +9,7 @@ export interface Presidency{seed:number;quarter:number;ap:number;over:boolean;re
  sectors:Record<string,number>;actionUses:Record<string,number>;
  bill:{title:string;popularity:number;whip:number}|null;
  pendingCrisis:{id:string;title:string;body:string;a:{label:string};b:{label:string}}|null;log:string[]}
-export interface PresAction{id:string;cat:string;icon:string;title:string;desc:string;needsCounty?:boolean}
+export interface PresAction{id:string;cat:string;icon:string;title:string;desc:string;needsCounty?:boolean;fx:Record<string,number>}
 export const ACTIONS:PresAction[];
 export function ensureState(st:Presidency):Presidency;
 export function createPresidency(seed?:number):Presidency;
