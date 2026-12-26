@@ -60,51 +60,109 @@ export function mountPresident(root: HTMLElement, hooks: PresidentHooks) {
     const year = Math.floor((st.quarter - 1) / 4) + 1, q = ((st.quarter - 1) % 4) + 1;
     const county = hooks.getCounty();
     root.hidden = false;
+    const info = body(county);
     root.innerHTML = `
     <div class="pres-top">
       <div class="pres-title">STATE HOUSE <span>President · Year ${year}, quarter ${q} of 20</span></div>
       <div class="pres-approval"><strong>${st.approval.toFixed(0)}%</strong><span>of the country approves</span>${bar(st.approval, st.approval >= 50 ? '#2ea36a' : st.approval >= 35 ? '#f5b301' : '#e5484d')}</div>
       <div class="pres-ap" aria-label="${st.ap} moves left this quarter">${'●'.repeat(st.ap)}${'○'.repeat(3 - st.ap)}<span>moves left</span></div>
+      <div class="pres-chips" aria-label="The state of the country">
+        <span>Treasury: KSh ${st.treasury.toFixed(0)}bn</span>
+        <span class="${st.debt > 82 ? 'bad' : ''}">Debt ${st.debt.toFixed(0)}%</span>
+        <span class="${st.inflation > 9 ? 'bad' : ''}">Inflation ${st.inflation.toFixed(1)}%</span>
+        <span>${st.unemployment.toFixed(1)}% out of work</span>
+        <span>Cost of living ${st.costLiving.toFixed(0)}</span>
+        <span>Shilling: KSh ${st.shilling.toFixed(0)} to the dollar</span>
+        <span class="${st.protest > 55 ? 'bad' : ''}">Protests ${st.protest.toFixed(0)}</span>
+        <span>Corruption ${st.corruption.toFixed(0)}</span>
+      </div>
     </div>
-    <div class="pres-chips" aria-label="The state of the country">
-      <span>Treasury: KSh ${st.treasury.toFixed(0)}bn</span>
-      <span class="${st.debt > 82 ? 'bad' : ''}">Debt ${st.debt.toFixed(0)}%</span>
-      <span class="${st.inflation > 9 ? 'bad' : ''}">Inflation ${st.inflation.toFixed(1)}%</span>
-      <span>${st.unemployment.toFixed(1)}% out of work</span>
-      <span>Cost of living ${st.costLiving.toFixed(0)}</span>
-      <span>Shilling: KSh ${st.shilling.toFixed(0)} to the dollar</span>
-      <span class="${st.protest > 55 ? 'bad' : ''}">Protests ${st.protest.toFixed(0)}</span>
-      <span>Corruption ${st.corruption.toFixed(0)}</span>
-    </div>
-    <nav class="pres-tabs" aria-label="President Simulator">
-      ${(['govern','resources','security','services','cabinet','parliament','counties','people'] as const).map(t =>
-        `<button data-tab="${t}" class="${tab === t ? 'is-on' : ''}">${{ govern:'Govern',resources:'Resources',security:'Security',services:'Services',cabinet:'Cabinet',parliament:'Parliament',counties:'Counties',people:'The People' }[t]}</button>`).join('')}
-    </nav>
-    <div class="pres-body">${body(county)}</div>
-    <div class="pres-report" aria-live="polite"><p>${esc(headline())}</p>${report.slice(0, 3).map(r => `<p>${esc(r)}</p>`).join('')}</div>
-    <div class="pres-foot">
-      <button class="pres-new" id="pres-new">Start a new term</button>
-      <button class="pres-end" id="pres-end" ${st.over || st.pendingCrisis ? 'disabled' : ''}>
-        ${st.quarter >= 20 ? 'Finish the term — face the voters' : `Close the quarter, open Year ${Math.floor(st.quarter / 4) + 1} Q${(st.quarter % 4) + 1}`}</button>
+    ${info ? `<div class="pres-body" aria-label="Briefing">${info}</div>` : ''}
+    <div class="pres-dock">
+      <nav class="pres-tabs" aria-label="President Simulator">
+        ${(['govern','resources','security','services','cabinet','parliament','counties','people'] as const).map(t =>
+          `<button data-tab="${t}" class="${tab === t ? 'is-on' : ''}">${{ govern:'Govern',resources:'Resources',security:'Security',services:'Services',cabinet:'Cabinet',parliament:'Parliament',counties:'Counties',people:'The People' }[t]}</button>`).join('')}
+      </nav>
+      <div class="pres-dock-row">
+        <aside class="pres-neema" aria-live="polite">
+          <strong>Neema's note</strong>
+          <p>${esc(headline())}</p>
+          ${report.slice(0, 2).map(r => `<p>${esc(r)}</p>`).join('')}
+          <button class="pres-new" id="pres-new">Start a new term</button>
+        </aside>
+        <section class="pres-hand-wrap" aria-label="Decision cards">
+          <p class="pres-hand-hint">${st.ap > 0 ? `Your hand — tap a card, or flick it up to play · ${st.ap} move${st.ap === 1 ? '' : 's'} left` : 'No moves left — close the quarter, Rais.'}</p>
+          <div class="pres-hand" role="list">${hand(county)}</div>
+        </section>
+        <button class="pres-end pres-end-card" id="pres-end" ${st.over || st.pendingCrisis ? 'disabled' : ''}>
+          <span class="pres-card-stamp">MWISHO</span>
+          <strong>${st.quarter >= 20 ? 'Finish the term' : 'End quarter'}</strong>
+          <small>${st.quarter >= 20 ? 'Face the voters' : `Open Year ${Math.floor(st.quarter / 4) + 1} Q${(st.quarter % 4) + 1} — let the country answer back`}</small>
+        </button>
+      </div>
     </div>
     ${st.pendingCrisis ? crisisHtml() : ''}
     ${st.over ? endHtml() : ''}`;
     wire(county);
   }
 
+  /* The bottom hand: every decision is a card you play, not a menu row. */
+  function hand(county: ReturnType<PresidentHooks['getCounty']>): string {
+    const cats: Record<string, string[]> = {
+      govern: ['Economy', 'People', 'Integrity', 'Counties'],
+      resources: ['Resources'], security: ['Security'], services: ['Services'],
+    };
+    if (tab === 'parliament') {
+      return `<button class="pres-card pres-play-card" id="pres-whip" role="listitem"
+        ${st.ap <= 0 || st.capital < 12 || !st.bill || !!st.pendingCrisis ? 'disabled' : ''}>
+        <span class="pres-card-stamp">BUNGE</span><strong>Whip the MPs</strong>
+        <small>${st.bill ? `Tea, promises and quiet words for: ${esc(st.bill.title)}` : 'No bill on the order paper.'}</small>
+        <span class="pres-card-cost">1 move · 12 capital</span><em>Parliament</em></button>
+        <div class="pres-card pres-play-card is-note" role="listitem"><span class="pres-card-stamp">BUNGE</span>
+        <strong>${st.seats} of 349 seats</strong><small>Coalition loyalty ${st.cohesion.toFixed(0)}% · capital ${st.capital.toFixed(0)}. The bill votes when the quarter closes.</small>
+        <span class="pres-card-cost">Briefing above</span><em>Parliament</em></div>`;
+    }
+    if (tab === 'counties') {
+      const a = ACTIONS.find(x => x.id === 'county-fund')!;
+      return cardHtml(a, county) + `<div class="pres-card pres-play-card is-note" role="listitem">
+        <span class="pres-card-stamp">KAUNTI</span><strong>Tap a county on the map</strong>
+        <small>Peter brings the bus round and the camera flies there — no driving, Rais. ${county ? `You are visiting ${esc(county.name)}.` : 'Pick where to show up.'}</small>
+        <span class="pres-card-cost">Free visit</span><em>Counties</em></div>`;
+    }
+    if (tab === 'cabinet' || tab === 'people') {
+      return `<div class="pres-card pres-play-card is-note" role="listitem">
+        <span class="pres-card-stamp">${tab === 'cabinet' ? 'BARAZA' : 'WATU'}</span>
+        <strong>${tab === 'cabinet' ? 'Hire and fire above' : 'Listen first'}</strong>
+        <small>${tab === 'cabinet' ? 'Appoint or fire a CS in the briefing panel — it costs no move, only capital and headlines.' : 'Approval by group and region is in the briefing panel. Play Govern cards to move it.'}</small>
+        <span class="pres-card-cost">No move spent</span><em>${tab === 'cabinet' ? 'Cabinet' : 'The People'}</em></div>`;
+    }
+    return ACTIONS.filter(a => (cats[tab] ?? []).includes(a.cat)).map(a => cardHtml(a, county)).join('');
+  }
+
+  function cardHtml(a: (typeof ACTIONS)[number], county: ReturnType<PresidentHooks['getCounty']>): string {
+    const treasury = (a.fx as Record<string, number>).treasury ?? 0;
+    const cost = treasury < 0 ? `KSh ${Math.abs(treasury)}bn · 1 move`
+      : treasury > 0 ? `+KSh ${treasury}bn · 1 move` : '1 move';
+    const fx = Object.entries(a.fx as Record<string, number>)
+      .filter(([k]) => k !== 'treasury').slice(0, 3)
+      .map(([k, v]) => `${k.replace(/^(res|sec|sector):/, '')} ${v > 0 ? '+' : ''}${v}`).join(' · ');
+    const needs = a.needsCounty && !county;
+    const disabled = st.ap <= 0 || !!st.pendingCrisis || needs;
+    return `<button class="pres-card pres-play-card" data-action="${a.id}" role="listitem" ${disabled ? 'disabled' : ''}
+      aria-label="Play card: ${esc(a.title)}. ${esc(a.desc)}. ${cost}${needs ? '. Pick a county on the map first' : ''}">
+      <span class="pres-card-stamp">${esc(STAMP[a.cat] ?? a.cat.toUpperCase())}</span>
+      <strong>${esc(a.title)}</strong>
+      <small>${esc(a.desc)}${a.needsCounty ? (county ? ` — in ${esc(county.name)}, where they are waiting` : ' — tap a county on the map first') : ''}</small>
+      ${fx ? `<span class="pres-card-fx">${esc(fx)}</span>` : ''}
+      <span class="pres-card-cost">${cost}</span><em>${esc(a.cat)}</em></button>`;
+  }
+
   function body(county: ReturnType<PresidentHooks['getCounty']>): string {
-    const cards = (cats: string[]) => `<div class="pres-grid">${ACTIONS.filter(a => cats.includes(a.cat)).map(a => `
-      <button class="pres-card" data-action="${a.id}" ${st.ap <= 0 || !!st.pendingCrisis ? 'disabled' : ''}>
-        <span class="pres-card-icon">${esc(STAMP[a.cat] ?? a.cat.toUpperCase())}</span><strong>${a.title}</strong>
-        <small>${a.desc}${a.needsCounty ? (county ? ` — in ${esc(county.name)}, where they are waiting` : ' — pick a county on the map first') : ''}</small>
-        <em>${a.cat}</em></button>`).join('')}</div>`;
+    const cards = (_cats: string[]) => ''; // decisions live in the bottom hand now
     const meters = (obj: Record<string, number>, invert = '') =>
       Object.entries(obj).map(([k, v]) =>
         `<p>${k} <strong>${v.toFixed(0)}</strong> ${bar(v, k === invert ? '#e5484d' : '#2ea36a')}</p>`).join('');
-    if (tab === 'govern') return `<p class="pres-voice"><b>Advisor Wanjiku:</b> ${st.ap > 0
-      ? `"${st.ap} move${st.ap === 1 ? '' : 's'} left this quarter. Spend ${st.ap === 1 ? 'it' : 'them'} like the cameras are already here — because they are."`
-      : '"The diary is full, President. Close the quarter and let the country answer back."'}</p>`
-      + cards(['Economy', 'People', 'Integrity', 'Counties']);
+    if (tab === 'govern') return '';
     if (tab === 'resources') return `<div class="pres-panel">
       <p class="pres-voice"><b>Mzee Barasa, from the riverbank:</b> "The land feeds us, President. Take gently, or it will present the bill itself."</p>
       <p>Environment <strong>${st.environment.toFixed(0)}</strong> ${bar(st.environment)}
@@ -138,15 +196,15 @@ export function mountPresident(root: HTMLElement, hooks: PresidentHooks) {
       <p>Political capital in the bank: <strong>${st.capital.toFixed(0)}</strong></p>
       ${st.bill ? `<div class="pres-bill"><strong>On the order paper: ${esc(st.bill.title)}</strong>
         <small>The public backs it at ${st.bill.popularity}%. Whipping so far: +${st.bill.whip}. It goes to a vote when the quarter closes — pass it and it is law, lose it and the cameras find you first.</small>
-        <button id="pres-whip" ${st.ap <= 0 || st.capital < 12 ? 'disabled' : ''}>Whip the MPs — tea, promises, 1 move, 12 capital</button></div>` : ''}
+        <small>Play the Whip card in your hand below.</small></div>` : ''}
       <p class="pres-note">Bills vote at quarter end. Fall below 28% approval with under 175 seats and impeachment stops being a rumour${st.impeach ? ` — the risk is already ${st.impeach}%, and names are being collected` : '.'}</p></div>`;
     if (tab === 'counties') {
       const funded = Object.entries(st.countyProjects);
       return `<div class="pres-panel">
-      <p class="pres-voice"><b>Your driver, leaning on the bus door:</b> "W A S D and we roll, boss — or tap a county on the map. Devolution money wins regions; showing up wins hearts."</p>
-      <p>Where the bus is parked: <strong>${county ? `${esc(county.name)} (${esc(county.region)})` : 'nowhere yet — tap the map'}</strong>
+      <p class="pres-voice"><b>Peter, your driver, thermos in hand:</b> "Tap a county, Rais, and I will bring the bus round. Devolution money wins regions; showing up wins hearts."</p>
+      <p>Where you are visiting: <strong>${county ? `${esc(county.name)} (${esc(county.region)})` : 'nowhere yet — tap the map'}</strong>
       ${county ? `· Projects you have funded here: ${st.countyProjects[county.code] || 0}` : ''}</p>
-      <button class="pres-big" data-action="county-fund" ${!county || st.ap <= 0 ? 'disabled' : ''}>Fund a project in ${county ? esc(county.name) : '…'} — and cut the ribbon yourself</button>
+      <p class="pres-note">Fund it with the county card in your hand below — and cut the ribbon yourself.</p>
       <p class="pres-note">So far: ${funded.length} counties funded, ${funded.reduce((a, [, n]) => a + n, 0)} projects standing with your name on the plaque.
       How each region feels: ${Object.entries(st.regions).map(([r, v]) => `${r} ${v.toFixed(0)}%`).join(' · ')}</p></div>`;
     }
@@ -174,7 +232,7 @@ export function mountPresident(root: HTMLElement, hooks: PresidentHooks) {
       <p><strong>How history will file you: ${esc(legacyGrade(st))}</strong></p>
       <p>Approval ${st.approval.toFixed(0)}% · Debt ${st.debt.toFixed(0)}% · Inflation ${st.inflation.toFixed(1)}% · Out of work ${st.unemployment.toFixed(1)}%</p>
       <button id="pres-again">${re.win ? 'Take the oath again — second term' : 'Governing again, wiser this time'}</button>
-      <button id="pres-campaign">Back to the campaign bus</button></div>`;
+      <button id="pres-campaign">Back to the title screen</button></div>`;
   }
   function wire(county: ReturnType<PresidentHooks['getCounty']>) {
     root.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach(b => b.onclick = () => {
@@ -182,9 +240,24 @@ export function mountPresident(root: HTMLElement, hooks: PresidentHooks) {
       hooks.onScene(tab === 'parliament' ? 'parliament' : tab === 'counties' ? 'county' : 'statehouse');
       render();
     });
-    root.querySelectorAll<HTMLButtonElement>('[data-action]').forEach(b => b.onclick = () => {
-      const r = applyAction(st, b.dataset.action!, county);
-      hooks.toast(r.msg); if (r.ok) hooks.fanfare(); render();
+    root.querySelectorAll<HTMLButtonElement>('[data-action]').forEach(b => {
+      let startY = 0, startX = 0, flicked = false;
+      b.addEventListener('pointerdown', e => { startY = e.clientY; startX = e.clientX; flicked = false; });
+      b.addEventListener('pointermove', e => {
+        if (!startY || b.disabled) return;
+        const dy = e.clientY - startY, dx = e.clientX - startX;
+        if (dy < -14) b.style.transform = `translate(${dx * 0.35}px, ${dy}px) rotate(${dx * 0.03}deg)`;
+      });
+      b.addEventListener('pointerup', e => {
+        const dy = e.clientY - startY; startY = 0; b.style.transform = '';
+        if (dy < -56 && !b.disabled) { flicked = true; play(b); }
+      });
+      b.addEventListener('pointercancel', () => { startY = 0; b.style.transform = ''; });
+      const play = (btn: HTMLButtonElement) => {
+        const r = applyAction(st, btn.dataset.action!, county);
+        hooks.toast(r.msg); if (r.ok) hooks.fanfare(); render();
+      };
+      b.onclick = () => { if (!flicked) play(b); flicked = false; };
     });
     root.querySelectorAll<HTMLButtonElement>('[data-fire]').forEach(b => b.onclick = () => {
       hooks.toast(fireMinister(st, b.dataset.fire!).msg); render();
