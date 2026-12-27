@@ -947,3 +947,87 @@ body.is-governing .county-panel{z-index:58;right:14px;width:min(380px,calc(100vw
   .reward{top:calc(178px + var(--safe-top,0px))}
   .county-label{font-size:9px}.county-label.is-major,.county-label.is-capital{font-size:10px}
 }
+
+/* ===== Final public blockers =====
+   Briefing contrast (all non-Govern tabs), End Quarter summary step,
+   card flavour, county description, visiting toast placement. */
+
+/* 1 Briefing panel: cream dossier, ink text — was dark board + dark ink.
+   Covers Resources/Security/Services/Parliament/Counties/People panels
+   and Cabinet voice+list; Govern has no briefing body. */
+.pres-body{background:var(--hand-paper);background-image:var(--hand-grain);
+  background-size:var(--hand-grain-size);background-position:var(--hand-grain-pos);
+  color:var(--hand-ink);scrollbar-width:thin;scrollbar-color:var(--hand-red) transparent}
+.pres-body :is(p,strong,small,h3,li,span){color:var(--hand-ink)}
+.pres-body .pres-panel,.pres-body .pres-panel p{color:var(--hand-ink)}
+.pres-body .pres-note,.pres-body .pres-panel small{color:#43301d}
+.pres-body .pres-voice{background:#fff8e6;color:var(--hand-ink)}
+.pres-body .pres-voice b{color:#8c2117}
+.pres-body .pres-bill{background:var(--hand-cream);color:var(--hand-ink)}
+.pres-body .pres-bill small{color:#43301d}
+.pres-body .pres-row{background:var(--hand-cream);color:var(--hand-ink)}
+.pres-body .pres-row small{color:#43301d}
+.pres-body .pres-row select{background:#fff8e6;color:var(--hand-ink)}
+.pres-body .pres-row button{background:#8c2117;color:#fff}
+.pres-body .bad{color:#8c2117;font-weight:800}
+.pres-body .pres-bar{background:rgb(42 28 16/.18);border-color:var(--hand-ink)}
+.pres-body h3{border-bottom-color:var(--hand-ink)}
+
+/* 2 End Quarter summary: own readable modal step, before crisis/final */
+.pres-summary-wrap{position:absolute;inset:0;z-index:72;display:grid;place-items:start center;
+  padding:calc(168px + var(--safe-top,0px)) 12px calc(var(--card-dock-h) + 18px + var(--safe-bottom,0px));
+  background:rgb(20 28 16/.48);pointer-events:auto;overflow-y:auto}
+.pres-summary{width:min(640px,100%);max-height:100%;overflow-y:auto;background:var(--hand-cream);
+  background-image:var(--hand-grain);background-size:var(--hand-grain-size);
+  color:var(--hand-ink);border:3.5px solid var(--hand-ink);border-radius:var(--hand-wobble);
+  box-shadow:7px 8px 0 rgb(0 0 0/.55);padding:18px 22px;transform:rotate(-.4deg)}
+.pres-summary-kicker{margin:0;color:#8c2117;font-weight:900;letter-spacing:.12em;
+  text-transform:uppercase;font-size:.78rem}
+.pres-summary h2{margin:4px 0 10px;font-size:1.55rem;line-height:1.15;color:var(--hand-ink)}
+.pres-summary-lead{font-size:1.02rem;line-height:1.55;color:var(--hand-ink)}
+.pres-summary-bill{background:var(--hand-paper);border:2px dashed rgb(42 28 16/.55);
+  border-radius:10px 3px 11px 4px;padding:9px 12px;line-height:1.45;color:var(--hand-ink)}
+.pres-summary-events{margin:10px 0;padding-left:20px;line-height:1.5;color:#43301d}
+.pres-summary-events li{margin:5px 0}
+.pres-summary button{display:block;width:100%;min-height:52px;margin-top:14px;
+  background:var(--hand-ochre-bright);color:var(--hand-ink);border:3px solid var(--hand-ink);
+  border-radius:7px 16px 8px 14px;box-shadow:0 5px 0 var(--hand-ink);
+  font-size:1.05rem;font-weight:900}
+.pres-summary button:active{transform:translateY(3px);box-shadow:0 2px 0 var(--hand-ink)}
+
+/* 3 Card flavour: full line visible, dark enough to read, even disabled */
+.pres-hand{padding-top:14px}
+.pres-play-card{height:calc(var(--card-dock-h) - 112px);gap:3px;padding:9px 11px 8px}
+.pres-play-card strong{font-size:.97rem}
+.pres-play-card small.pres-card-desc{flex:0 1 auto;overflow:visible;color:#43301d;
+  font-size:.84rem;line-height:1.35;font-weight:600}
+.pres-card-fx{color:var(--hand-green-deep);font-size:.72rem;line-height:1.3}
+.pres-play-card:disabled{opacity:.72;filter:saturate(.7)}
+.pres-play-card:disabled small.pres-card-desc{color:#43301d}
+
+/* 4 County panel description: compact head/foot so body never squeezes
+   the first description line; body scrolls with a visible scrollbar */
+body.is-governing .county-panel{max-height:calc(100dvh - var(--card-dock-h) - 132px)}
+.county-panel .panel-head{padding:10px 16px 6px}
+.county-panel .panel-title{font-size:1.45rem;line-height:1.1}
+.county-panel .panel-verdict{font-size:.96rem;line-height:1.3;margin-top:2px}
+.county-panel .panel-body{padding:8px 18px 12px;scrollbar-width:thin;
+  scrollbar-color:var(--hand-red) transparent}
+.county-panel .versus{margin:2px 0 8px}
+.county-panel .panel-issues{color:#43301d;line-height:1.5;margin:8px 0;overflow:visible}
+.county-panel .panel-foot{padding:8px 16px 10px}
+.county-panel .btn-rally-big{padding:11px 14px;font-size:1.02rem}
+.county-panel .panel-foot-note{color:#43301d;margin:6px 0 0;line-height:1.35}
+
+/* 5 Visiting toast + Karibu banner: above the dock, never under header.
+   Toast sits lowest; reward banner stacks above it. */
+.toast{top:auto;bottom:calc(var(--card-dock-h) + 16px + var(--safe-bottom,0px))}
+.reward{top:auto;bottom:calc(var(--card-dock-h) + 84px + var(--safe-bottom,0px))}
+@media(max-width:768px){
+  .pres-summary-wrap{padding-top:calc(150px + var(--safe-top,0px))}
+  .pres-summary{padding:14px 16px}
+  .pres-play-card{height:calc(var(--card-dock-h) - 122px)}
+  body.is-governing .county-panel{max-height:calc(100dvh - var(--card-dock-h) - 122px)}
+  .toast{top:auto;bottom:calc(var(--card-dock-h) + 12px + var(--safe-bottom,0px))}
+  .reward{top:auto;bottom:calc(var(--card-dock-h) + 80px + var(--safe-bottom,0px))}
+}

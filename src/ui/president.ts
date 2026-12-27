@@ -32,6 +32,7 @@ export function mountPresident(root: HTMLElement, hooks: PresidentHooks) {
     if (st.over) st = createPresidency(Date.now() % 100000);
   } catch { st = createPresidency(); }
   let tab: 'govern'|'resources'|'security'|'services'|'cabinet'|'parliament'|'counties'|'people' = 'govern';
+  let quarterSummary: { summary: string; events: string[]; passed?: boolean; bill?: string } | null = null;
   let report: string[] = [
     'Advisor Wanjiku, at the door with your diary: "Five years, twenty quarters, three moves at a time. The country is watching — and so is the press gallery."',
   ];
@@ -106,8 +107,8 @@ export function mountPresident(root: HTMLElement, hooks: PresidentHooks) {
         </button>
       </div>
     </div>
-    ${st.pendingCrisis ? crisisHtml() : ''}
-    ${st.over ? endHtml() : ''}`;
+    ${quarterSummary ? summaryHtml() : st.pendingCrisis ? crisisHtml() : ''}
+    ${!quarterSummary && st.over ? endHtml() : ''}`;
     wire(county);
   }
 
@@ -121,7 +122,7 @@ export function mountPresident(root: HTMLElement, hooks: PresidentHooks) {
       return `<button class="pres-card pres-play-card" id="pres-whip" role="listitem"
         ${st.ap <= 0 || st.capital < 12 || !st.bill || !!st.pendingCrisis ? 'disabled' : ''}>
         <span class="pres-card-stamp">BUNGE</span><strong>Whip the MPs</strong>
-        <small>${st.bill ? `Tea, promises and quiet words for: ${esc(st.bill.title)}` : 'No bill on the order paper.'}</small>
+        <small class="pres-card-desc">${st.bill ? `Tea, promises and quiet words for: ${esc(st.bill.title)}` : 'No bill on the order paper.'}</small>
         <span class="pres-card-cost">1 move · 12 capital</span><em>Parliament</em></button>
         <div class="pres-card pres-play-card is-note" role="listitem"><span class="pres-card-stamp">BUNGE</span>
         <strong>${st.seats} of 349 seats</strong><small>Coalition loyalty ${st.cohesion.toFixed(0)}% · capital ${st.capital.toFixed(0)}. The bill votes when the quarter closes.</small>
@@ -131,14 +132,14 @@ export function mountPresident(root: HTMLElement, hooks: PresidentHooks) {
       const a = ACTIONS.find(x => x.id === 'county-fund')!;
       return cardHtml(a, county) + `<div class="pres-card pres-play-card is-note" role="listitem">
         <span class="pres-card-stamp">KAUNTI</span><strong>Tap a county on the map</strong>
-        <small>Peter brings the bus round and the camera flies there — no driving, Rais. ${county ? `You are visiting ${esc(county.name)}.` : 'Pick where to show up.'}</small>
+        <small class="pres-card-desc">Peter brings the bus round and the camera flies there — no driving, Rais. ${county ? `You are visiting ${esc(county.name)}.` : 'Pick where to show up.'}</small>
         <span class="pres-card-cost">Free visit</span><em>Counties</em></div>`;
     }
     if (tab === 'cabinet' || tab === 'people') {
       return `<div class="pres-card pres-play-card is-note" role="listitem">
         <span class="pres-card-stamp">${tab === 'cabinet' ? 'BARAZA' : 'WATU'}</span>
         <strong>${tab === 'cabinet' ? 'Hire and fire above' : 'Listen first'}</strong>
-        <small>${tab === 'cabinet' ? 'Appoint or fire a CS in the briefing panel — it costs no move, only capital and headlines.' : 'Approval by group and region is in the briefing panel. Play Govern cards to move it.'}</small>
+        <small class="pres-card-desc">${tab === 'cabinet' ? 'Appoint or fire a CS in the briefing panel — it costs no move, only capital and headlines.' : 'Approval by group and region is in the briefing panel. Play Govern cards to move it.'}</small>
         <span class="pres-card-cost">No move spent</span><em>${tab === 'cabinet' ? 'Cabinet' : 'The People'}</em></div>`;
     }
     return ACTIONS.filter(a => (cats[tab] ?? []).includes(a.cat)).map(a => cardHtml(a, county)).join('');
@@ -169,7 +170,7 @@ export function mountPresident(root: HTMLElement, hooks: PresidentHooks) {
       aria-label="Play card: ${esc(a.title)}. ${esc(a.desc)}. ${cost}${needs ? '. Pick a county on the map first' : ''}">
       <span class="pres-card-stamp">${esc(STAMP[a.cat] ?? a.cat.toUpperCase())}</span>
       <strong>${esc(a.title)}</strong>
-      <small>${esc(a.desc)}${a.needsCounty ? (county ? ` — in ${esc(county.name)}, where they are waiting` : ' — tap a county on the map first') : ''}</small>
+      <small class="pres-card-desc">${esc(a.desc)}${a.needsCounty ? (county ? ` — in ${esc(county.name)}, where they are waiting` : ' — tap a county on the map first') : ''}</small>
       ${fx ? `<span class="pres-card-fx">${esc(fx)}</span>` : ''}
       <span class="pres-card-cost">${cost}</span><em>${esc(a.cat)}</em></button>`;
   }
@@ -233,6 +234,22 @@ export function mountPresident(root: HTMLElement, hooks: PresidentHooks) {
       ${Object.entries(st.regions).map(([r, v]) => `<p>${r} <strong>${v.toFixed(0)}%</strong> ${bar(v, '#f5b301')}</p>`).join('')}
       <p class="pres-note">The press gallery's mood: ${st.media.toFixed(0)}%. The street's mood: protests at ${st.protest.toFixed(0)}. One of them shouts louder — guess which.</p></div>`;
   }
+  /* End Quarter is its own readable step: what moved, and why, before
+     any crisis phone call or final verdict is allowed on screen. */
+  function summaryHtml() {
+    const q = quarterSummary!;
+    const next = st.pendingCrisis ? 'Now face the crisis'
+      : st.over ? 'See the final verdict' : 'Open the next quarter';
+    return `<div class="pres-summary-wrap"><div class="pres-summary" role="dialog" aria-modal="true" aria-labelledby="pres-summary-title">
+      <p class="pres-summary-kicker">Neema's quarter report</p>
+      <h2 id="pres-summary-title">The quarter, in plain words</h2>
+      <p class="pres-summary-lead">${esc(q.summary)}</p>
+      ${q.bill ? `<p class="pres-summary-bill"><strong>Parliament:</strong> ${esc(q.bill)} — ${q.passed ? 'passed into law.' : 'defeated; MPs rebelled.'}</p>` : ''}
+      ${q.events.length ? `<ul class="pres-summary-events">${q.events.map(e => `<li>${esc(e.trim())}</li>`).join('')}</ul>`
+        : '<p>A quiet quarter — the kind presidents pray for and journalists dread.</p>'}
+      <button id="pres-summary-next">${next}</button>
+    </div></div>`;
+  }
   function crisisHtml() {
     const c = st.pendingCrisis!;
     return `<div class="pres-crisis" role="alertdialog" aria-label="${esc(c.title)}">
@@ -290,6 +307,9 @@ export function mountPresident(root: HTMLElement, hooks: PresidentHooks) {
     root.querySelectorAll<HTMLButtonElement>('[data-crisis]').forEach(b => b.onclick = () => {
       hooks.toast(resolveCrisis(st, b.dataset.crisis!).msg); render();
     });
+    const summaryNext = root.querySelector<HTMLButtonElement>('#pres-summary-next');
+    if (summaryNext) { summaryNext.onclick = () => { quarterSummary = null; render(); };
+      summaryNext.focus(); }
     const handEl = root.querySelector<HTMLElement>('.pres-hand');
     root.querySelector('#pres-scroll-l')?.addEventListener('click', () => handEl?.scrollBy({ left: -360, behavior: 'smooth' }));
     root.querySelector('#pres-scroll-r')?.addEventListener('click', () => handEl?.scrollBy({ left: 360, behavior: 'smooth' }));
@@ -298,19 +318,21 @@ export function mountPresident(root: HTMLElement, hooks: PresidentHooks) {
     const end = root.querySelector<HTMLButtonElement>('#pres-end');
     if (end) end.onclick = () => {
       const r = endQuarter(st);
+      quarterSummary = { summary: r.summary ?? 'The quarter closed without a headline.',
+        events: r.events, passed: r.passed, bill: r.bill };
       report = [r.summary, ...r.events].filter(Boolean).length ? [r.summary, ...r.events].filter(Boolean) as string[] : ['A quiet quarter — the kind presidents pray for and journalists dread.'];
       if (r.passed) hooks.fanfare();
       hooks.onScene(st.pendingCrisis ? 'statehouse' : tab === 'parliament' ? 'parliament' : 'statehouse');
       render();
     };
     const again = root.querySelector<HTMLButtonElement>('#pres-again');
-    if (again) again.onclick = () => { st = createPresidency(Date.now() % 100000); report = ['Advisor Wanjiku, new diary in hand: "Another term. The country gave you time — spend it better than the last lot."']; render(); };
+    if (again) again.onclick = () => { quarterSummary = null; st = createPresidency(Date.now() % 100000); report = ['Advisor Wanjiku, new diary in hand: "Another term. The country gave you time — spend it better than the last lot."']; render(); };
     const camp = root.querySelector<HTMLButtonElement>('#pres-campaign');
     if (camp) camp.onclick = () => location.reload();
     const nw = root.querySelector<HTMLButtonElement>('#pres-new');
     if (nw) nw.onclick = () => {
       if (confirm('Hand back the keys and start a brand-new five-year term? The saved one will be replaced.')) {
-        st = createPresidency(Date.now() % 100000);
+        quarterSummary = null; st = createPresidency(Date.now() % 100000);
         report = ['A fresh oath, a clean desk, twenty quarters. Make Kenya proud — or at least make the front page for the right reasons.']; render();
       }
     };
